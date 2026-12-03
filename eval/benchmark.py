@@ -88,8 +88,6 @@ class RegexBaselineEngine:
 class _LightweightOfflineNlpEngine:
     """Minimal offline NlpEngine adapter for Microsoft Presidio when spaCy Cython wheels are absent."""
 
-    from presidio_analyzer.nlp_engine import NlpEngine  # type: ignore[assignment]
-
     _STOPWORDS = frozenset(
         {"the", "and", "for", "with", "from", "this", "that", "after", "into", "on", "in", "at", "to", "by"}
     )

@@ -1,0 +1,30 @@
+services:
+  struct-guard-tests:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: struct-guard-tests
+    network_mode: "none"
+    environment:
+      - HF_HUB_OFFLINE=1
+      - TRANSFORMERS_OFFLINE=1
+      - PYTHONPATH=/app
+    volumes:
+      - ./model/artifacts:/app/model/artifacts
+      - ./eval:/app/eval
+    command: ["pytest", "-v", "tests/test_pipeline.py"]
+
+  struct-guard-benchmark:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: struct-guard-benchmark
+    network_mode: "none"
+    environment:
+      - HF_HUB_OFFLINE=1
+      - TRANSFORMERS_OFFLINE=1
+      - PYTHONPATH=/app
+    volumes:
+      - ./model/artifacts:/app/model/artifacts
+      - ./eval:/app/eval
+    command: ["python", "-m", "eval.benchmark"]

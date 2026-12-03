@@ -54,11 +54,45 @@ if TYPE_CHECKING:
     import torch
 
 
+class _RustTokenizerShim:
+    """Zero-overhead wrapper around HuggingFace Rust `tokenizers.Tokenizer` for sub-200MB runtime RAM."""
+
+    def __init__(self, tok_json_path: Path) -> None:
+        from tokenizers import Tokenizer
+
+        self._tok = Tokenizer.from_file(str(tok_json_path))
+        self._tok.no_padding()
+        self._tok.no_truncation()
+        self.cls_token_id = self._tok.token_to_id("[CLS]") or 1
+        self.sep_token_id = self._tok.token_to_id("[SEP]") or 2
+        self.pad_token_id = self._tok.token_to_id("[PAD]") or 0
+
+    def __call__(
+        self,
+        text: str,
+        add_special_tokens: bool = False,
+        return_offsets_mapping: bool = True,
+        truncation: bool = True,
+        max_length: int = 256,
+    ) -> Dict[str, Any]:
+        enc = self._tok.encode(text, add_special_tokens=add_special_tokens)
+        ids = enc.ids[:max_length] if truncation else enc.ids
+        offsets = enc.offsets[:max_length] if truncation else enc.offsets
+        out: Dict[str, Any] = {"input_ids": ids}
+        if return_offsets_mapping:
+            out["offset_mapping"] = offsets
+        return out
+
+
 def load_struct_tokenizer(
     model_name_or_path: str | Path = DEFAULT_BACKBONE,
     local_files_only: bool = False,
 ) -> Any:
     """Load DeBERTa-v3 fast tokenizer cleanly in online or 100% offline mode without importing PyTorch."""
+    p = Path(model_name_or_path)
+    if p.is_dir() and (p / "tokenizer.json").exists():
+        return _RustTokenizerShim(p / "tokenizer.json")
+
     ensure_hf_cache()
     from transformers import AutoTokenizer
 
