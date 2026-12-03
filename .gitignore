@@ -1,0 +1,38 @@
+# Python & Virtual Environments
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Compiled C++ Extensions & CMake Artifacts
+*.so
+*.pyd
+*.dylib
+*.o
+*.a
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Makefile
+compile_commands.json
+
+# Model Checkpoints & Intermediate Artifacts
+model/checkpoints/
+model/artifacts/*.fp32.onnx
+model/artifacts/*.onnx.data
+*.pt
+*.pth
+*.safetensors
+*.bin
+
+# Runtime Logs
+*.log
+.DS_Store
