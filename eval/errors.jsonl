@@ -1,0 +1,4 @@
+{"type": "FALSE_NEGATIVE", "path": "$.params.arguments.blob_b64", "text": "c2tfbGl2ZV85OWE4YjdiNmM1ZDRlM2YyYTFhMGI5YzhlN2Q2", "predicted": "O", "actual": "API_KEY", "entropy": 4.77, "score": 0.0}
+{"type": "FALSE_NEGATIVE", "path": "$.params.arguments.raw_comment", "text": "rohan [at] finserve [dot] in", "predicted": "O", "actual": "EMAIL", "entropy": 3.7804, "score": 0.0}
+{"type": "FALSE_NEGATIVE", "path": "$.x.v", "text": "9845123987", "predicted": "O", "actual": "PHONE", "entropy": 2.9219, "score": 0.0}
+{"type": "FALSE_POSITIVE", "path": "$.params.headers.Authorization", "text": "sk_live_canary99Honeypot88", "predicted": "API_KEY", "actual": "O", "entropy": 4.0851, "score": 0.9995}

@@ -1,11 +1,11 @@
-"""Custom StructDeBERTa: DeBERTa-v3-xsmall + JSON Path Embeddings + C++ 4D Feature Fusion + CRF."""
+"""Runtime-lightweight ONNX inference & PyTorch StructDeBERTa training architecture."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass
 import os
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Sequence, Tuple
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Sequence, Tuple
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 DEFAULT_BACKBONE = "microsoft/deberta-v3-xsmall"
@@ -40,13 +40,9 @@ def ensure_hf_cache() -> Path:
 ensure_hf_cache()
 
 import numpy as np
-import torch
-import torch.nn as nn
-from torchcrf import CRF
-from transformers import AutoConfig, AutoModel, AutoTokenizer
 
 import cpp_scanner
-from model import BIO_LABELS, ID2LABEL, LABEL2ID
+from model import BIO_LABELS, ID2LABEL
 from model.dataset import (
     MAX_PATH_SLOTS,
     PATH_VOCAB_SIZE,
@@ -54,13 +50,18 @@ from model.dataset import (
     encode_json_payload,
 )
 
+if TYPE_CHECKING:
+    import torch
+
 
 def load_struct_tokenizer(
     model_name_or_path: str | Path = DEFAULT_BACKBONE,
     local_files_only: bool = False,
 ) -> Any:
-    """Load DeBERTa-v3 fast tokenizer cleanly in online or 100% offline mode."""
+    """Load DeBERTa-v3 fast tokenizer cleanly in online or 100% offline mode without importing PyTorch."""
     ensure_hf_cache()
+    from transformers import AutoTokenizer
+
     kwargs: Dict[str, Any] = {"local_files_only": local_files_only}
     try:
         return AutoTokenizer.from_pretrained(
@@ -104,162 +105,172 @@ class DetectedEntity:
         }
 
 
-class StructDeBERTa(nn.Module):
-    """
-    Stage 2 Architecture:
-      1. Backbone: microsoft/deberta-v3-xsmall (hidden_size = 384)
-      2. Input Fusion: Token Embeddings (384) + Learned JSON Path Embeddings (384)
-      3. Head Fusion: Concat [DeBERTa Hidden (384) + LayerNorm(C++ 4D Features) (4)] = 388 dims
-      4. Output Layer: Linear(388 -> 13 BIO tags) + Conditional Random Field (CRF)
-    """
+def _build_pytorch_classes() -> Tuple[Any, Any]:
+    """Lazily construct PyTorch `nn.Module` classes so pure ONNX CPU runtime stays ultra-low-RAM."""
+    import torch
+    import torch.nn as nn
+    from torchcrf import CRF
+    from transformers import AutoConfig, AutoModel
 
-    def __init__(
-        self,
-        backbone_name_or_path: str | Path = DEFAULT_BACKBONE,
-        path_vocab_size: int = PATH_VOCAB_SIZE,
-        cpp_feat_dim: int = 4,
-        num_labels: int = len(BIO_LABELS),
-        dropout: float = 0.1,
-        encoder_layer_indices: Optional[Sequence[int]] = (0, 3, 7, 11),
-        local_files_only: bool = False,
-        from_scratch_config: bool = False,
-    ) -> None:
-        super().__init__()
-        ensure_hf_cache()
+    class _StructDeBERTa(nn.Module):
+        """
+        Stage 2 Architecture:
+          1. Backbone: microsoft/deberta-v3-xsmall (hidden_size = 384, stride-pruned layers [0, 3, 7, 11])
+          2. Input Fusion: Token Embeddings (384) + Learned JSON Path Embeddings (384)
+          3. Head Fusion: Concat [DeBERTa Hidden (384) + LayerNorm(C++ 4D Features) (4)] = 388 dims
+          4. Output Layer: Linear(388 -> 13 BIO tags) + Conditional Random Field (CRF)
+        """
 
-        if from_scratch_config:
-            cfg = AutoConfig.from_pretrained(
-                str(backbone_name_or_path), local_files_only=local_files_only
+        def __init__(
+            self,
+            backbone_name_or_path: str | Path = DEFAULT_BACKBONE,
+            path_vocab_size: int = PATH_VOCAB_SIZE,
+            cpp_feat_dim: int = 4,
+            num_labels: int = len(BIO_LABELS),
+            dropout: float = 0.1,
+            encoder_layer_indices: Optional[Sequence[int]] = (0, 3, 7, 11),
+            local_files_only: bool = False,
+            from_scratch_config: bool = False,
+        ) -> None:
+            super().__init__()
+            ensure_hf_cache()
+
+            if from_scratch_config:
+                cfg = AutoConfig.from_pretrained(
+                    str(backbone_name_or_path), local_files_only=local_files_only
+                )
+                self.backbone = AutoModel.from_config(cfg).float()
+            else:
+                self.backbone = AutoModel.from_pretrained(
+                    str(backbone_name_or_path),
+                    dtype=torch.float32,
+                    local_files_only=local_files_only,
+                ).float()
+
+            if encoder_layer_indices is not None:
+                selected = [self.backbone.encoder.layer[i] for i in encoder_layer_indices]
+                self.backbone.encoder.layer = nn.ModuleList(selected)
+                self.backbone.config.num_hidden_layers = len(selected)
+
+            self.hidden_size: int = int(self.backbone.config.hidden_size)
+            self.cpp_feat_dim: int = cpp_feat_dim
+            self.num_labels: int = num_labels
+
+            self.path_embedding = nn.Embedding(
+                num_embeddings=path_vocab_size,
+                embedding_dim=self.hidden_size,
+                padding_idx=0,
             )
-            self.backbone = AutoModel.from_config(cfg).float()
-        else:
-            self.backbone = AutoModel.from_pretrained(
-                str(backbone_name_or_path),
-                dtype=torch.float32,
-                local_files_only=local_files_only,
-            ).float()
+            nn.init.normal_(self.path_embedding.weight, mean=0.0, std=0.02)
+            with torch.no_grad():
+                self.path_embedding.weight[0].zero_()
 
-        # Stride-prune DeBERTa-v3-xsmall encoder layers (default [0, 3, 7, 11]) for sub-5ms CPU tail latency
-        if encoder_layer_indices is not None:
-            selected = [self.backbone.encoder.layer[i] for i in encoder_layer_indices]
-            self.backbone.encoder.layer = nn.ModuleList(selected)
-            self.backbone.config.num_hidden_layers = len(selected)
+            self.path_norm = nn.LayerNorm(self.hidden_size)
+            self.path_gate = nn.Parameter(torch.tensor(0.35, dtype=torch.float32))
 
-        self.hidden_size: int = int(self.backbone.config.hidden_size)
-        self.cpp_feat_dim: int = cpp_feat_dim
-        self.num_labels: int = num_labels
+            self.cpp_feat_norm = nn.LayerNorm(cpp_feat_dim)
+            self.dropout = nn.Dropout(dropout)
+            self.classifier = nn.Linear(self.hidden_size + cpp_feat_dim, num_labels)
+            nn.init.xavier_uniform_(self.classifier.weight)
+            nn.init.zeros_(self.classifier.bias)
 
-        # Open Jev-inspired JSON Structural Path Embedding table matching DeBERTa hidden dim (384)
-        self.path_embedding = nn.Embedding(
-            num_embeddings=path_vocab_size,
-            embedding_dim=self.hidden_size,
-            padding_idx=0,
-        )
-        nn.init.normal_(self.path_embedding.weight, mean=0.0, std=0.02)
-        with torch.no_grad():
-            self.path_embedding.weight[0].zero_()
+            self.crf = CRF(num_tags=num_labels, batch_first=True)
+            self._init_bio_crf_constraints()
 
-        self.path_norm = nn.LayerNorm(self.hidden_size)
-        self.path_gate = nn.Parameter(torch.tensor(0.35, dtype=torch.float32))
+        def _init_bio_crf_constraints(self) -> None:
+            with torch.no_grad():
+                self.crf.start_transitions.zero_()
+                self.crf.end_transitions.zero_()
+                self.crf.transitions.zero_()
 
-        # C++ 4D statistical feature normalization & head fusion (384 + 4 = 388)
-        self.cpp_feat_norm = nn.LayerNorm(cpp_feat_dim)
-        self.dropout = nn.Dropout(dropout)
-        self.classifier = nn.Linear(self.hidden_size + cpp_feat_dim, num_labels)
-        nn.init.xavier_uniform_(self.classifier.weight)
-        nn.init.zeros_(self.classifier.bias)
+                for idx, tag in ID2LABEL.items():
+                    if tag.startswith("I-"):
+                        self.crf.start_transitions[idx] = -6.0
 
-        # Conditional Random Field enforces valid BIO contiguity across multi-subword entities
-        self.crf = CRF(num_tags=num_labels, batch_first=True)
-        self._init_bio_crf_constraints()
+                for prev_id, prev_tag in ID2LABEL.items():
+                    for next_id, next_tag in ID2LABEL.items():
+                        if next_tag.startswith("I-"):
+                            ent = next_tag[2:]
+                            if prev_tag not in (f"B-{ent}", f"I-{ent}"):
+                                self.crf.transitions[prev_id, next_id] = -6.0
 
-    def _init_bio_crf_constraints(self) -> None:
-        """Initialize strong negative transition priors on illegal BIO tag transitions."""
-        with torch.no_grad():
-            self.crf.start_transitions.zero_()
-            self.crf.end_transitions.zero_()
-            self.crf.transitions.zero_()
+        def compute_emissions(
+            self,
+            input_ids: torch.Tensor,
+            attention_mask: torch.Tensor,
+            path_ids: torch.Tensor,
+            cpp_feats: torch.Tensor,
+        ) -> torch.Tensor:
+            word_embeds = self.backbone.embeddings.word_embeddings(input_ids)
+            path_sum = self.path_embedding(path_ids).sum(dim=-2)
+            fused_inputs = word_embeds + self.path_gate * self.path_norm(path_sum)
 
-            for idx, tag in ID2LABEL.items():
-                if tag.startswith("I-"):
-                    # Sequence cannot start directly with I-TAG
-                    self.crf.start_transitions[idx] = -6.0
+            encoder_out = self.backbone(
+                inputs_embeds=fused_inputs,
+                attention_mask=attention_mask,
+            )
+            hidden = encoder_out.last_hidden_state
+            norm_feats = self.cpp_feat_norm(cpp_feats)
+            fused_head = torch.cat([hidden, norm_feats], dim=-1)
+            emissions = self.classifier(self.dropout(fused_head))
+            return emissions
 
-            for prev_id, prev_tag in ID2LABEL.items():
-                for next_id, next_tag in ID2LABEL.items():
-                    if next_tag.startswith("I-"):
-                        ent = next_tag[2:]
-                        if prev_tag not in (f"B-{ent}", f"I-{ent}"):
-                            self.crf.transitions[prev_id, next_id] = -6.0
+        def forward(
+            self,
+            input_ids: torch.Tensor,
+            attention_mask: torch.Tensor,
+            path_ids: torch.Tensor,
+            cpp_feats: torch.Tensor,
+            labels: Optional[torch.Tensor] = None,
+        ) -> Dict[str, Any]:
+            emissions = self.compute_emissions(input_ids, attention_mask, path_ids, cpp_feats)
+            mask = attention_mask.bool()
+            if labels is not None:
+                log_likelihood = self.crf(emissions.float(), labels, mask=mask, reduction="mean")
+                return {"loss": -log_likelihood, "emissions": emissions}
+            decoded = self.crf.decode(emissions.float(), mask=mask)
+            return {"emissions": emissions, "tags": decoded}
 
-    def compute_emissions(
-        self,
-        input_ids: torch.Tensor,
-        attention_mask: torch.Tensor,
-        path_ids: torch.Tensor,
-        cpp_feats: torch.Tensor,
-    ) -> torch.Tensor:
-        """
-        Compute per-token BIO emission logits.
-        Shapes:
-          input_ids:      (B, L)
-          attention_mask: (B, L)
-          path_ids:       (B, L, S)
-          cpp_feats:      (B, L, 4)
-          returns:        (B, L, num_labels)
-        """
-        word_embeds = self.backbone.embeddings.word_embeddings(input_ids)  # (B, L, 384)
-        path_sum = self.path_embedding(path_ids).sum(dim=-2)               # (B, L, 384)
-        fused_inputs = word_embeds + self.path_gate * self.path_norm(path_sum)
+    class _StructDeBERTaONNXWrapper(nn.Module):
+        def __init__(self, model: Any) -> None:
+            super().__init__()
+            self.model = model
 
-        encoder_out = self.backbone(
-            inputs_embeds=fused_inputs,
-            attention_mask=attention_mask,
-        )
-        hidden = encoder_out.last_hidden_state                             # (B, L, 384)
-        norm_feats = self.cpp_feat_norm(cpp_feats)                         # (B, L, 4)
-        fused_head = torch.cat([hidden, norm_feats], dim=-1)               # (B, L, 388)
-        emissions = self.classifier(self.dropout(fused_head))              # (B, L, 13)
-        return emissions
+        def forward(
+            self,
+            input_ids: torch.Tensor,
+            attention_mask: torch.Tensor,
+            path_ids: torch.Tensor,
+            cpp_feats: torch.Tensor,
+        ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
+            emissions = self.model.compute_emissions(input_ids, attention_mask, path_ids, cpp_feats)
+            return (
+                emissions,
+                self.model.crf.start_transitions,
+                self.model.crf.end_transitions,
+                self.model.crf.transitions,
+            )
 
-    def forward(
-        self,
-        input_ids: torch.Tensor,
-        attention_mask: torch.Tensor,
-        path_ids: torch.Tensor,
-        cpp_feats: torch.Tensor,
-        labels: Optional[torch.Tensor] = None,
-    ) -> Dict[str, Any]:
-        emissions = self.compute_emissions(input_ids, attention_mask, path_ids, cpp_feats)
-        mask = attention_mask.bool()
-        if labels is not None:
-            log_likelihood = self.crf(emissions.float(), labels, mask=mask, reduction="mean")
-            return {"loss": -log_likelihood, "emissions": emissions}
-        decoded = self.crf.decode(emissions.float(), mask=mask)
-        return {"emissions": emissions, "tags": decoded}
+    return _StructDeBERTa, _StructDeBERTaONNXWrapper
 
 
-class StructDeBERTaONNXWrapper(nn.Module):
-    """Self-contained ONNX export wrapper outputting BIO emissions + learned CRF parameters."""
+_PT_CLASSES: Optional[Tuple[Any, Any]] = None
 
-    def __init__(self, model: StructDeBERTa) -> None:
-        super().__init__()
-        self.model = model
 
-    def forward(
-        self,
-        input_ids: torch.Tensor,
-        attention_mask: torch.Tensor,
-        path_ids: torch.Tensor,
-        cpp_feats: torch.Tensor,
-    ) -> Tuple[torch.Tensor, torch.Tensor, torch.Tensor, torch.Tensor]:
-        emissions = self.model.compute_emissions(input_ids, attention_mask, path_ids, cpp_feats)
-        return (
-            emissions,
-            self.model.crf.start_transitions,
-            self.model.crf.end_transitions,
-            self.model.crf.transitions,
-        )
+def StructDeBERTa(*args: Any, **kwargs: Any) -> Any:
+    """Instantiate PyTorch `StructDeBERTa` model (imports `torch` lazily on demand)."""
+    global _PT_CLASSES
+    if _PT_CLASSES is None:
+        _PT_CLASSES = _build_pytorch_classes()
+    return _PT_CLASSES[0](*args, **kwargs)
+
+
+def StructDeBERTaONNXWrapper(*args: Any, **kwargs: Any) -> Any:
+    """Instantiate PyTorch `StructDeBERTaONNXWrapper` for ONNX export."""
+    global _PT_CLASSES
+    if _PT_CLASSES is None:
+        _PT_CLASSES = _build_pytorch_classes()
+    return _PT_CLASSES[1](*args, **kwargs)
 
 
 def viterbi_decode_numpy(
@@ -273,7 +284,7 @@ def viterbi_decode_numpy(
     Exact batch Viterbi decoding in NumPy matching `torchcrf.CRF.decode` 100%,
     plus calibrated per-token emission probabilities.
     """
-    batch_size, max_len, _ = emissions.shape
+    batch_size, _, _ = emissions.shape
     all_tags: List[List[int]] = []
     all_probs: List[np.ndarray] = []
 
@@ -284,17 +295,15 @@ def viterbi_decode_numpy(
             all_probs.append(np.empty((0,), dtype=np.float32))
             continue
 
-        em = emissions[b, :seq_len]  # (T, C)
-        # Softmax emission marginals for confidence reporting
+        em = emissions[b, :seq_len]
         shifted = em - em.max(axis=-1, keepdims=True)
         exp_em = np.exp(shifted)
         probs = exp_em / exp_em.sum(axis=-1, keepdims=True)
 
-        score = start_transitions + em[0]  # (C,)
+        score = start_transitions + em[0]
         history: List[np.ndarray] = []
 
         for t in range(1, seq_len):
-            # broadcast_score: (C_prev, 1) + transitions: (C_prev, C_next) -> (C_prev, C_next)
             next_score = score[:, None] + transitions
             best_prev = next_score.argmax(axis=0)
             score = next_score[best_prev, np.arange(em.shape[1])] + em[t]
@@ -325,7 +334,6 @@ def _clean_entity_bounds(field_val: str, rel_s: int, rel_e: int) -> Tuple[int, i
     while rel_e > rel_s and field_val[rel_e - 1] in _TRIM_WRAP_CHARS:
         rel_e -= 1
 
-    # Strip unbalanced '(' or ')' (e.g., "(priya@corp.in)" -> "priya@corp.in", while keeping "(212) 555-0198")
     if rel_s < rel_e and field_val[rel_s] == "(" and field_val[rel_e - 1] == ")":
         rel_s += 1
         rel_e -= 1
@@ -366,12 +374,10 @@ def decode_bio_entities(
         rs, re_ = _clean_entity_bounds(f.value, cur_rel_s, cur_rel_e)
         if re_ > rs:
             span_text = f.value[rs:re_]
-            # Compute exact raw_json character offsets
             if (f.char_end - f.char_start) == len(f.value):
                 raw_s = f.char_start + rs
                 raw_e = f.char_start + re_
             else:
-                # Escape-aware lookup via field tokens
                 raw_s, raw_e = f.char_start, f.char_end
                 for tok in f.tokens:
                     if tok.rel_start <= rs and re_ <= tok.rel_end:
@@ -425,7 +431,6 @@ def decode_bio_entities(
             cur_rel_e = rel_e
             cur_scores = [prob]
         else:
-            # Contiguous I-ENT within the same JSON field
             cur_rel_e = max(cur_rel_e, rel_e)
             cur_scores.append(prob)
 
@@ -434,7 +439,7 @@ def decode_bio_entities(
 
 
 class StructDeBERTaONNXEngine:
-    """100% Offline INT8 ONNX Runtime Security Engine (Stage 1 C++ + Stage 2 StructDeBERTa + CRF)."""
+    """100% Offline INT8 ONNX Runtime Security Engine (Zero PyTorch runtime dependency!)."""
 
     def __init__(
         self,
@@ -480,7 +485,6 @@ class StructDeBERTaONNXEngine:
             ground_truth=None,
             max_seq_len=self.max_seq_len,
         )
-        # Fast-path bypass: if every primitive was fast-skipped (`[CLS], [SEP]` only)
         if len(encoded.input_ids) <= 2:
             return []
 

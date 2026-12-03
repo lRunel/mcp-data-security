@@ -1,0 +1,2799 @@
+[
+  {
+    "id": "leak_001",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 1,
+      "method": "tools/call",
+      "params": {
+        "name": "capture_payment",
+        "arguments": {
+          "customer": {
+            "full_name": "Vikram Nair",
+            "email": "vikram.nair1@finserve.in",
+            "phone": "+91-85556-07490",
+            "billing": {
+              "card_number": "4532-3353-8644-7147",
+              "currency": "INR",
+              "amount": 2499
+            }
+          },
+          "metadata": {
+            "order_id": "9845090001",
+            "request_uuid": "550e8400-e29b-41d4-a716-446655440001"
+          }
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.customer.full_name",
+        "exact_path": "$.params.arguments.customer.full_name",
+        "entity_type": "PERSON",
+        "text": "Vikram Nair"
+      },
+      {
+        "path": "$.params.arguments.customer.email",
+        "exact_path": "$.params.arguments.customer.email",
+        "entity_type": "EMAIL",
+        "text": "vikram.nair1@finserve.in"
+      },
+      {
+        "path": "$.params.arguments.customer.phone",
+        "exact_path": "$.params.arguments.customer.phone",
+        "entity_type": "PHONE",
+        "text": "+91-85556-07490"
+      },
+      {
+        "path": "$.params.arguments.customer.billing.card_number",
+        "exact_path": "$.params.arguments.customer.billing.card_number",
+        "entity_type": "CARD",
+        "text": "4532-3353-8644-7147"
+      }
+    ]
+  },
+  {
+    "id": "leak_002",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 2,
+      "method": "tools/call",
+      "params": {
+        "name": "kyc_document_check",
+        "arguments": {
+          "applicant": {
+            "name": "Mateo Patel",
+            "pan_number": "HUGPP1034K",
+            "ifsc_code": "HDFC0001002"
+          },
+          "telemetry": {
+            "span_id": "482971030002",
+            "verified_flag": true
+          }
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.applicant.name",
+        "exact_path": "$.params.arguments.applicant.name",
+        "entity_type": "PERSON",
+        "text": "Mateo Patel"
+      },
+      {
+        "path": "$.params.arguments.applicant.pan_number",
+        "exact_path": "$.params.arguments.applicant.pan_number",
+        "entity_type": "GOV_ID",
+        "text": "HUGPP1034K"
+      }
+    ]
+  },
+  {
+    "id": "leak_003",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 3,
+      "method": "resources/read",
+      "params": {
+        "uri": "mcp://cluster/prod/deployment-manifest",
+        "headers": {
+          "Authorization": "Bearer ghp_e0lUUL3srLLcJ9EgOnyYnyLjET"
+        },
+        "release": {
+          "git_commit": "f32825f4b3b10f5348eb865c5b90b8f0d1dca098",
+          "replicas": 4
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.headers.Authorization",
+        "exact_path": "$.params.headers.Authorization",
+        "entity_type": "API_KEY",
+        "text": "ghp_e0lUUL3srLLcJ9EgOnyYnyLjET"
+      }
+    ]
+  },
+  {
+    "id": "leak_004",
+    "category": "sneaky_leak",
+    "payload": {
+      "contact": {
+        "phone": 9859408011,
+        "country_code": 91
+      },
+      "kyc": {
+        "pan": "456-78-1150",
+        "verified": true
+      },
+      "system": {
+        "order_id": 8732336253,
+        "epoch": 1733229911
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.contact.phone",
+        "exact_path": "$.contact.phone",
+        "entity_type": "PHONE",
+        "text": "9859408011"
+      },
+      {
+        "path": "$.kyc.pan",
+        "exact_path": "$.kyc.pan",
+        "entity_type": "GOV_ID",
+        "text": "456-78-1150"
+      }
+    ]
+  },
+  {
+    "id": "leak_005",
+    "category": "sneaky_leak",
+    "payload": {
+      "tool": "zendesk_create_ticket",
+      "arguments": {
+        "channel": "#ops-incidents",
+        "ticket_id": "9712340005",
+        "message_body": "Customer Rohan Verma (rohan.verma@acme-cloud.io, tel +1-415-310-8938) reported webhook failure; on-call engineer Divya Rostova rotated key rk_live_KKn81sFa8hysLUIFBe.",
+        "urgent": true
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PERSON",
+        "text": "Rohan Verma"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "EMAIL",
+        "text": "rohan.verma@acme-cloud.io"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PHONE",
+        "text": "+1-415-310-8938"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PERSON",
+        "text": "Divya Rostova"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "API_KEY",
+        "text": "rk_live_KKn81sFa8hysLUIFBe"
+      }
+    ]
+  },
+  {
+    "id": "leak_006",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 6,
+      "method": "tools/call",
+      "params": {
+        "name": "ship_audit_logs",
+        "logs": [
+          {
+            "level": "INFO",
+            "ts": 1733220006,
+            "message": "[INFO] Order 9876500006 queued on Kubernetes"
+          },
+          {
+            "level": "ERROR",
+            "ts": 1733220106,
+            "message": "[ERROR] Upstream Stripe call failed with credential sk_live_sLE20P3msl4P6rDedU triggered by Nandini Sharma"
+          }
+        ]
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.logs[*].message",
+        "exact_path": "$.params.logs[1].message",
+        "entity_type": "API_KEY",
+        "text": "sk_live_sLE20P3msl4P6rDedU"
+      },
+      {
+        "path": "$.params.logs[*].message",
+        "exact_path": "$.params.logs[1].message",
+        "entity_type": "PERSON",
+        "text": "Nandini Sharma"
+      }
+    ]
+  },
+  {
+    "id": "leak_007",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 7,
+      "method": "tools/call",
+      "params": {
+        "name": "capture_payment",
+        "arguments": {
+          "customer": {
+            "full_name": "Ananya Rostova",
+            "email": "ananya.rostova7@finserve.in",
+            "phone": "+91-67666-66836",
+            "billing": {
+              "card_number": "5412-8405-5755-3872",
+              "currency": "INR",
+              "amount": 2499
+            }
+          },
+          "metadata": {
+            "order_id": "9845090007",
+            "request_uuid": "550e8400-e29b-41d4-a716-446655440007"
+          }
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.customer.full_name",
+        "exact_path": "$.params.arguments.customer.full_name",
+        "entity_type": "PERSON",
+        "text": "Ananya Rostova"
+      },
+      {
+        "path": "$.params.arguments.customer.email",
+        "exact_path": "$.params.arguments.customer.email",
+        "entity_type": "EMAIL",
+        "text": "ananya.rostova7@finserve.in"
+      },
+      {
+        "path": "$.params.arguments.customer.phone",
+        "exact_path": "$.params.arguments.customer.phone",
+        "entity_type": "PHONE",
+        "text": "+91-67666-66836"
+      },
+      {
+        "path": "$.params.arguments.customer.billing.card_number",
+        "exact_path": "$.params.arguments.customer.billing.card_number",
+        "entity_type": "CARD",
+        "text": "5412-8405-5755-3872"
+      }
+    ]
+  },
+  {
+    "id": "leak_008",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 8,
+      "method": "tools/call",
+      "params": {
+        "name": "kyc_document_check",
+        "arguments": {
+          "applicant": {
+            "name": "Karthik Chen",
+            "pan_number": "DGEPC1136W",
+            "ifsc_code": "HDFC0001008"
+          },
+          "telemetry": {
+            "span_id": "482971030008",
+            "verified_flag": true
+          }
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.applicant.name",
+        "exact_path": "$.params.arguments.applicant.name",
+        "entity_type": "PERSON",
+        "text": "Karthik Chen"
+      },
+      {
+        "path": "$.params.arguments.applicant.pan_number",
+        "exact_path": "$.params.arguments.applicant.pan_number",
+        "entity_type": "GOV_ID",
+        "text": "DGEPC1136W"
+      }
+    ]
+  },
+  {
+    "id": "leak_009",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 9,
+      "method": "resources/read",
+      "params": {
+        "uri": "mcp://cluster/prod/deployment-manifest",
+        "headers": {
+          "Authorization": "Bearer ghp_QfHJ1WokXPxHfEkpkzRDELyFHW"
+        },
+        "release": {
+          "git_commit": "5f9c926092f077c81c5edd26964f9a4641d3282c",
+          "replicas": 4
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.headers.Authorization",
+        "exact_path": "$.params.headers.Authorization",
+        "entity_type": "API_KEY",
+        "text": "ghp_QfHJ1WokXPxHfEkpkzRDELyFHW"
+      }
+    ]
+  },
+  {
+    "id": "leak_010",
+    "category": "sneaky_leak",
+    "payload": {
+      "contact": {
+        "phone": 9880194601,
+        "country_code": 91
+      },
+      "kyc": {
+        "pan": "250-47-3427",
+        "verified": true
+      },
+      "system": {
+        "order_id": 8733123051,
+        "epoch": 1733229911
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.contact.phone",
+        "exact_path": "$.contact.phone",
+        "entity_type": "PHONE",
+        "text": "9880194601"
+      },
+      {
+        "path": "$.kyc.pan",
+        "exact_path": "$.kyc.pan",
+        "entity_type": "GOV_ID",
+        "text": "250-47-3427"
+      }
+    ]
+  },
+  {
+    "id": "leak_011",
+    "category": "sneaky_leak",
+    "payload": {
+      "tool": "zendesk_create_ticket",
+      "arguments": {
+        "channel": "#ops-incidents",
+        "ticket_id": "9712340011",
+        "message_body": "Customer Priya Vance (priya.vance@acme-cloud.io, tel +1-415-379-6407) reported webhook failure; on-call engineer Aarav Vance rotated key rk_live_PEATPHceXlkxtoOTZP.",
+        "urgent": true
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PERSON",
+        "text": "Priya Vance"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "EMAIL",
+        "text": "priya.vance@acme-cloud.io"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PHONE",
+        "text": "+1-415-379-6407"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PERSON",
+        "text": "Aarav Vance"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "API_KEY",
+        "text": "rk_live_PEATPHceXlkxtoOTZP"
+      }
+    ]
+  },
+  {
+    "id": "leak_012",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 12,
+      "method": "tools/call",
+      "params": {
+        "name": "ship_audit_logs",
+        "logs": [
+          {
+            "level": "INFO",
+            "ts": 1733220012,
+            "message": "[INFO] Order 9876500012 queued on Cloudflare"
+          },
+          {
+            "level": "ERROR",
+            "ts": 1733220112,
+            "message": "[ERROR] Upstream Stripe call failed with credential sk_live_6lSgS2VnbKqLpaQMko triggered by Nandini Vance"
+          }
+        ]
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.logs[*].message",
+        "exact_path": "$.params.logs[1].message",
+        "entity_type": "API_KEY",
+        "text": "sk_live_6lSgS2VnbKqLpaQMko"
+      },
+      {
+        "path": "$.params.logs[*].message",
+        "exact_path": "$.params.logs[1].message",
+        "entity_type": "PERSON",
+        "text": "Nandini Vance"
+      }
+    ]
+  },
+  {
+    "id": "leak_013",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 13,
+      "method": "tools/call",
+      "params": {
+        "name": "capture_payment",
+        "arguments": {
+          "customer": {
+            "full_name": "Mateo Alvarez",
+            "email": "mateo.alvarez13@finserve.in",
+            "phone": "+91-87026-17662",
+            "billing": {
+              "card_number": "4532-4015-7097-3148",
+              "currency": "INR",
+              "amount": 2499
+            }
+          },
+          "metadata": {
+            "order_id": "9845090013",
+            "request_uuid": "550e8400-e29b-41d4-a716-446655440013"
+          }
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.customer.full_name",
+        "exact_path": "$.params.arguments.customer.full_name",
+        "entity_type": "PERSON",
+        "text": "Mateo Alvarez"
+      },
+      {
+        "path": "$.params.arguments.customer.email",
+        "exact_path": "$.params.arguments.customer.email",
+        "entity_type": "EMAIL",
+        "text": "mateo.alvarez13@finserve.in"
+      },
+      {
+        "path": "$.params.arguments.customer.phone",
+        "exact_path": "$.params.arguments.customer.phone",
+        "entity_type": "PHONE",
+        "text": "+91-87026-17662"
+      },
+      {
+        "path": "$.params.arguments.customer.billing.card_number",
+        "exact_path": "$.params.arguments.customer.billing.card_number",
+        "entity_type": "CARD",
+        "text": "4532-4015-7097-3148"
+      }
+    ]
+  },
+  {
+    "id": "leak_014",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 14,
+      "method": "tools/call",
+      "params": {
+        "name": "kyc_document_check",
+        "arguments": {
+          "applicant": {
+            "name": "Elena Deshmukh",
+            "pan_number": "KKRPD1238E",
+            "ifsc_code": "HDFC0001014"
+          },
+          "telemetry": {
+            "span_id": "482971030014",
+            "verified_flag": true
+          }
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.applicant.name",
+        "exact_path": "$.params.arguments.applicant.name",
+        "entity_type": "PERSON",
+        "text": "Elena Deshmukh"
+      },
+      {
+        "path": "$.params.arguments.applicant.pan_number",
+        "exact_path": "$.params.arguments.applicant.pan_number",
+        "entity_type": "GOV_ID",
+        "text": "KKRPD1238E"
+      }
+    ]
+  },
+  {
+    "id": "leak_015",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 15,
+      "method": "resources/read",
+      "params": {
+        "uri": "mcp://cluster/prod/deployment-manifest",
+        "headers": {
+          "Authorization": "Bearer ghp_kfaKUUPXaOmmVPFEcofI5CLjji"
+        },
+        "release": {
+          "git_commit": "b9e1d00a9f762f8a3e39f7be9e7dd29314a19014",
+          "replicas": 4
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.headers.Authorization",
+        "exact_path": "$.params.headers.Authorization",
+        "entity_type": "API_KEY",
+        "text": "ghp_kfaKUUPXaOmmVPFEcofI5CLjji"
+      }
+    ]
+  },
+  {
+    "id": "leak_016",
+    "category": "sneaky_leak",
+    "payload": {
+      "contact": {
+        "phone": 9843475602,
+        "country_code": 91
+      },
+      "kyc": {
+        "pan": "337-17-6790",
+        "verified": true
+      },
+      "system": {
+        "order_id": 8792384650,
+        "epoch": 1733229911
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.contact.phone",
+        "exact_path": "$.contact.phone",
+        "entity_type": "PHONE",
+        "text": "9843475602"
+      },
+      {
+        "path": "$.kyc.pan",
+        "exact_path": "$.kyc.pan",
+        "entity_type": "GOV_ID",
+        "text": "337-17-6790"
+      }
+    ]
+  },
+  {
+    "id": "leak_017",
+    "category": "sneaky_leak",
+    "payload": {
+      "tool": "zendesk_create_ticket",
+      "arguments": {
+        "channel": "#ops-incidents",
+        "ticket_id": "9712340017",
+        "message_body": "Customer Nandini Sharma (nandini.sharma@acme-cloud.io, tel +1-415-710-8304) reported webhook failure; on-call engineer Rohan Vance rotated key rk_live_Li72cbjyY85JBwW6wK.",
+        "urgent": true
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PERSON",
+        "text": "Nandini Sharma"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "EMAIL",
+        "text": "nandini.sharma@acme-cloud.io"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PHONE",
+        "text": "+1-415-710-8304"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PERSON",
+        "text": "Rohan Vance"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "API_KEY",
+        "text": "rk_live_Li72cbjyY85JBwW6wK"
+      }
+    ]
+  },
+  {
+    "id": "leak_018",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 18,
+      "method": "tools/call",
+      "params": {
+        "name": "ship_audit_logs",
+        "logs": [
+          {
+            "level": "INFO",
+            "ts": 1733220018,
+            "message": "[INFO] Order 9876500018 queued on PostgreSQL"
+          },
+          {
+            "level": "ERROR",
+            "ts": 1733220118,
+            "message": "[ERROR] Upstream Stripe call failed with credential sk_live_bkrKOd7VqIGf2IghHo triggered by Aarav Kulkarni"
+          }
+        ]
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.logs[*].message",
+        "exact_path": "$.params.logs[1].message",
+        "entity_type": "API_KEY",
+        "text": "sk_live_bkrKOd7VqIGf2IghHo"
+      },
+      {
+        "path": "$.params.logs[*].message",
+        "exact_path": "$.params.logs[1].message",
+        "entity_type": "PERSON",
+        "text": "Aarav Kulkarni"
+      }
+    ]
+  },
+  {
+    "id": "leak_019",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 19,
+      "method": "tools/call",
+      "params": {
+        "name": "capture_payment",
+        "arguments": {
+          "customer": {
+            "full_name": "Sophia Vance",
+            "email": "sophia.vance19@finserve.in",
+            "phone": "+91-91636-87559",
+            "billing": {
+              "card_number": "6073-0829-0059-8761",
+              "currency": "INR",
+              "amount": 2499
+            }
+          },
+          "metadata": {
+            "order_id": "9845090019",
+            "request_uuid": "550e8400-e29b-41d4-a716-446655440019"
+          }
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.customer.full_name",
+        "exact_path": "$.params.arguments.customer.full_name",
+        "entity_type": "PERSON",
+        "text": "Sophia Vance"
+      },
+      {
+        "path": "$.params.arguments.customer.email",
+        "exact_path": "$.params.arguments.customer.email",
+        "entity_type": "EMAIL",
+        "text": "sophia.vance19@finserve.in"
+      },
+      {
+        "path": "$.params.arguments.customer.phone",
+        "exact_path": "$.params.arguments.customer.phone",
+        "entity_type": "PHONE",
+        "text": "+91-91636-87559"
+      },
+      {
+        "path": "$.params.arguments.customer.billing.card_number",
+        "exact_path": "$.params.arguments.customer.billing.card_number",
+        "entity_type": "CARD",
+        "text": "6073-0829-0059-8761"
+      }
+    ]
+  },
+  {
+    "id": "leak_020",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 20,
+      "method": "tools/call",
+      "params": {
+        "name": "kyc_document_check",
+        "arguments": {
+          "applicant": {
+            "name": "Rohan Rao",
+            "pan_number": "ESOPR1340N",
+            "ifsc_code": "HDFC0001020"
+          },
+          "telemetry": {
+            "span_id": "482971030020",
+            "verified_flag": true
+          }
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.applicant.name",
+        "exact_path": "$.params.arguments.applicant.name",
+        "entity_type": "PERSON",
+        "text": "Rohan Rao"
+      },
+      {
+        "path": "$.params.arguments.applicant.pan_number",
+        "exact_path": "$.params.arguments.applicant.pan_number",
+        "entity_type": "GOV_ID",
+        "text": "ESOPR1340N"
+      }
+    ]
+  },
+  {
+    "id": "leak_021",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 21,
+      "method": "resources/read",
+      "params": {
+        "uri": "mcp://cluster/prod/deployment-manifest",
+        "headers": {
+          "Authorization": "Bearer ghp_KYQGIh34PAOqvyn3e5XSQPu6iA"
+        },
+        "release": {
+          "git_commit": "5636c174f9e1833a0b9fd1da3a9a5da1ecd08a96",
+          "replicas": 4
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.headers.Authorization",
+        "exact_path": "$.params.headers.Authorization",
+        "entity_type": "API_KEY",
+        "text": "ghp_KYQGIh34PAOqvyn3e5XSQPu6iA"
+      }
+    ]
+  },
+  {
+    "id": "leak_022",
+    "category": "sneaky_leak",
+    "payload": {
+      "contact": {
+        "phone": 9898393521,
+        "country_code": 91
+      },
+      "kyc": {
+        "pan": "372-58-3014",
+        "verified": true
+      },
+      "system": {
+        "order_id": 8730546893,
+        "epoch": 1733229911
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.contact.phone",
+        "exact_path": "$.contact.phone",
+        "entity_type": "PHONE",
+        "text": "9898393521"
+      },
+      {
+        "path": "$.kyc.pan",
+        "exact_path": "$.kyc.pan",
+        "entity_type": "GOV_ID",
+        "text": "372-58-3014"
+      }
+    ]
+  },
+  {
+    "id": "leak_023",
+    "category": "sneaky_leak",
+    "payload": {
+      "tool": "zendesk_create_ticket",
+      "arguments": {
+        "channel": "#ops-incidents",
+        "ticket_id": "9712340023",
+        "message_body": "Customer Kavya Brooks (kavya.brooks@acme-cloud.io, tel +1-415-230-1568) reported webhook failure; on-call engineer Karthik Brooks rotated key rk_live_J5TuAgIZKFVrPF2Je7.",
+        "urgent": true
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PERSON",
+        "text": "Kavya Brooks"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "EMAIL",
+        "text": "kavya.brooks@acme-cloud.io"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PHONE",
+        "text": "+1-415-230-1568"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PERSON",
+        "text": "Karthik Brooks"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "API_KEY",
+        "text": "rk_live_J5TuAgIZKFVrPF2Je7"
+      }
+    ]
+  },
+  {
+    "id": "leak_024",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 24,
+      "method": "tools/call",
+      "params": {
+        "name": "ship_audit_logs",
+        "logs": [
+          {
+            "level": "INFO",
+            "ts": 1733220024,
+            "message": "[INFO] Order 9876500024 queued on Cloudflare"
+          },
+          {
+            "level": "ERROR",
+            "ts": 1733220124,
+            "message": "[ERROR] Upstream Stripe call failed with credential sk_live_MHF7Zv3He4mk0OyS0h triggered by Ananya Mehta"
+          }
+        ]
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.logs[*].message",
+        "exact_path": "$.params.logs[1].message",
+        "entity_type": "API_KEY",
+        "text": "sk_live_MHF7Zv3He4mk0OyS0h"
+      },
+      {
+        "path": "$.params.logs[*].message",
+        "exact_path": "$.params.logs[1].message",
+        "entity_type": "PERSON",
+        "text": "Ananya Mehta"
+      }
+    ]
+  },
+  {
+    "id": "leak_025",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 25,
+      "method": "tools/call",
+      "params": {
+        "name": "capture_payment",
+        "arguments": {
+          "customer": {
+            "full_name": "Divya Rao",
+            "email": "divya.rao25@finserve.in",
+            "phone": "+91-66485-68115",
+            "billing": {
+              "card_number": "5412-0679-4252-9959",
+              "currency": "INR",
+              "amount": 2499
+            }
+          },
+          "metadata": {
+            "order_id": "9845090025",
+            "request_uuid": "550e8400-e29b-41d4-a716-446655440025"
+          }
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.customer.full_name",
+        "exact_path": "$.params.arguments.customer.full_name",
+        "entity_type": "PERSON",
+        "text": "Divya Rao"
+      },
+      {
+        "path": "$.params.arguments.customer.email",
+        "exact_path": "$.params.arguments.customer.email",
+        "entity_type": "EMAIL",
+        "text": "divya.rao25@finserve.in"
+      },
+      {
+        "path": "$.params.arguments.customer.phone",
+        "exact_path": "$.params.arguments.customer.phone",
+        "entity_type": "PHONE",
+        "text": "+91-66485-68115"
+      },
+      {
+        "path": "$.params.arguments.customer.billing.card_number",
+        "exact_path": "$.params.arguments.customer.billing.card_number",
+        "entity_type": "CARD",
+        "text": "5412-0679-4252-9959"
+      }
+    ]
+  },
+  {
+    "id": "leak_026",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 26,
+      "method": "tools/call",
+      "params": {
+        "name": "kyc_document_check",
+        "arguments": {
+          "applicant": {
+            "name": "Vikram Rao",
+            "pan_number": "PMTPR1442A",
+            "ifsc_code": "HDFC0001026"
+          },
+          "telemetry": {
+            "span_id": "482971030026",
+            "verified_flag": true
+          }
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.applicant.name",
+        "exact_path": "$.params.arguments.applicant.name",
+        "entity_type": "PERSON",
+        "text": "Vikram Rao"
+      },
+      {
+        "path": "$.params.arguments.applicant.pan_number",
+        "exact_path": "$.params.arguments.applicant.pan_number",
+        "entity_type": "GOV_ID",
+        "text": "PMTPR1442A"
+      }
+    ]
+  },
+  {
+    "id": "leak_027",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 27,
+      "method": "resources/read",
+      "params": {
+        "uri": "mcp://cluster/prod/deployment-manifest",
+        "headers": {
+          "Authorization": "Bearer ghp_eLNS221jre3tkXGB2yaqzbN7LX"
+        },
+        "release": {
+          "git_commit": "47309c3b04d0ffdca16e15f48ea401b744d90f8a",
+          "replicas": 4
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.headers.Authorization",
+        "exact_path": "$.params.headers.Authorization",
+        "entity_type": "API_KEY",
+        "text": "ghp_eLNS221jre3tkXGB2yaqzbN7LX"
+      }
+    ]
+  },
+  {
+    "id": "leak_028",
+    "category": "sneaky_leak",
+    "payload": {
+      "contact": {
+        "phone": 9888372874,
+        "country_code": 91
+      },
+      "kyc": {
+        "pan": "210-77-8189",
+        "verified": true
+      },
+      "system": {
+        "order_id": 8752361372,
+        "epoch": 1733229911
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.contact.phone",
+        "exact_path": "$.contact.phone",
+        "entity_type": "PHONE",
+        "text": "9888372874"
+      },
+      {
+        "path": "$.kyc.pan",
+        "exact_path": "$.kyc.pan",
+        "entity_type": "GOV_ID",
+        "text": "210-77-8189"
+      }
+    ]
+  },
+  {
+    "id": "leak_029",
+    "category": "sneaky_leak",
+    "payload": {
+      "tool": "zendesk_create_ticket",
+      "arguments": {
+        "channel": "#ops-incidents",
+        "ticket_id": "9712340029",
+        "message_body": "Customer Mateo Rostova (mateo.rostova@acme-cloud.io, tel +1-415-755-8972) reported webhook failure; on-call engineer Sophia Sharma rotated key rk_live_p5z0JjphUAykBpVW4y.",
+        "urgent": true
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PERSON",
+        "text": "Mateo Rostova"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "EMAIL",
+        "text": "mateo.rostova@acme-cloud.io"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PHONE",
+        "text": "+1-415-755-8972"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PERSON",
+        "text": "Sophia Sharma"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "API_KEY",
+        "text": "rk_live_p5z0JjphUAykBpVW4y"
+      }
+    ]
+  },
+  {
+    "id": "leak_030",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 30,
+      "method": "tools/call",
+      "params": {
+        "name": "ship_audit_logs",
+        "logs": [
+          {
+            "level": "INFO",
+            "ts": 1733220030,
+            "message": "[INFO] Order 9876500030 queued on Mumbai"
+          },
+          {
+            "level": "ERROR",
+            "ts": 1733220130,
+            "message": "[ERROR] Upstream Stripe call failed with credential sk_live_lnjvdojRAhWQoYTsxw triggered by Ananya Vance"
+          }
+        ]
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.logs[*].message",
+        "exact_path": "$.params.logs[1].message",
+        "entity_type": "API_KEY",
+        "text": "sk_live_lnjvdojRAhWQoYTsxw"
+      },
+      {
+        "path": "$.params.logs[*].message",
+        "exact_path": "$.params.logs[1].message",
+        "entity_type": "PERSON",
+        "text": "Ananya Vance"
+      }
+    ]
+  },
+  {
+    "id": "leak_031",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 31,
+      "method": "tools/call",
+      "params": {
+        "name": "capture_payment",
+        "arguments": {
+          "customer": {
+            "full_name": "Ananya Patel",
+            "email": "ananya.patel31@finserve.in",
+            "phone": "+91-64976-49450",
+            "billing": {
+              "card_number": "4532-2786-2662-1040",
+              "currency": "INR",
+              "amount": 2499
+            }
+          },
+          "metadata": {
+            "order_id": "9845090031",
+            "request_uuid": "550e8400-e29b-41d4-a716-446655440031"
+          }
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.customer.full_name",
+        "exact_path": "$.params.arguments.customer.full_name",
+        "entity_type": "PERSON",
+        "text": "Ananya Patel"
+      },
+      {
+        "path": "$.params.arguments.customer.email",
+        "exact_path": "$.params.arguments.customer.email",
+        "entity_type": "EMAIL",
+        "text": "ananya.patel31@finserve.in"
+      },
+      {
+        "path": "$.params.arguments.customer.phone",
+        "exact_path": "$.params.arguments.customer.phone",
+        "entity_type": "PHONE",
+        "text": "+91-64976-49450"
+      },
+      {
+        "path": "$.params.arguments.customer.billing.card_number",
+        "exact_path": "$.params.arguments.customer.billing.card_number",
+        "entity_type": "CARD",
+        "text": "4532-2786-2662-1040"
+      }
+    ]
+  },
+  {
+    "id": "leak_032",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 32,
+      "method": "tools/call",
+      "params": {
+        "name": "kyc_document_check",
+        "arguments": {
+          "applicant": {
+            "name": "Meera Sharma",
+            "pan_number": "NNDPS1544R",
+            "ifsc_code": "HDFC0001032"
+          },
+          "telemetry": {
+            "span_id": "482971030032",
+            "verified_flag": true
+          }
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.applicant.name",
+        "exact_path": "$.params.arguments.applicant.name",
+        "entity_type": "PERSON",
+        "text": "Meera Sharma"
+      },
+      {
+        "path": "$.params.arguments.applicant.pan_number",
+        "exact_path": "$.params.arguments.applicant.pan_number",
+        "entity_type": "GOV_ID",
+        "text": "NNDPS1544R"
+      }
+    ]
+  },
+  {
+    "id": "leak_033",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 33,
+      "method": "resources/read",
+      "params": {
+        "uri": "mcp://cluster/prod/deployment-manifest",
+        "headers": {
+          "Authorization": "Bearer ghp_Ciyr7BIDFaCO8iv8eYlIqQvlpN"
+        },
+        "release": {
+          "git_commit": "b423fb3d3cad40f769c2d5e8b91660fc0da60a29",
+          "replicas": 4
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.headers.Authorization",
+        "exact_path": "$.params.headers.Authorization",
+        "entity_type": "API_KEY",
+        "text": "ghp_Ciyr7BIDFaCO8iv8eYlIqQvlpN"
+      }
+    ]
+  },
+  {
+    "id": "leak_034",
+    "category": "sneaky_leak",
+    "payload": {
+      "contact": {
+        "phone": 9824745090,
+        "country_code": 91
+      },
+      "kyc": {
+        "pan": "451-22-3405",
+        "verified": true
+      },
+      "system": {
+        "order_id": 8771110225,
+        "epoch": 1733229911
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.contact.phone",
+        "exact_path": "$.contact.phone",
+        "entity_type": "PHONE",
+        "text": "9824745090"
+      },
+      {
+        "path": "$.kyc.pan",
+        "exact_path": "$.kyc.pan",
+        "entity_type": "GOV_ID",
+        "text": "451-22-3405"
+      }
+    ]
+  },
+  {
+    "id": "leak_035",
+    "category": "sneaky_leak",
+    "payload": {
+      "tool": "zendesk_create_ticket",
+      "arguments": {
+        "channel": "#ops-incidents",
+        "ticket_id": "9712340035",
+        "message_body": "Customer Aarav Rao (aarav.rao@acme-cloud.io, tel +1-415-712-5935) reported webhook failure; on-call engineer Nandini Vance rotated key rk_live_78LwYbP8jabdcGCbmB.",
+        "urgent": true
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PERSON",
+        "text": "Aarav Rao"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "EMAIL",
+        "text": "aarav.rao@acme-cloud.io"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PHONE",
+        "text": "+1-415-712-5935"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PERSON",
+        "text": "Nandini Vance"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "API_KEY",
+        "text": "rk_live_78LwYbP8jabdcGCbmB"
+      }
+    ]
+  },
+  {
+    "id": "leak_036",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 36,
+      "method": "tools/call",
+      "params": {
+        "name": "ship_audit_logs",
+        "logs": [
+          {
+            "level": "INFO",
+            "ts": 1733220036,
+            "message": "[INFO] Order 9876500036 queued on Mumbai"
+          },
+          {
+            "level": "ERROR",
+            "ts": 1733220136,
+            "message": "[ERROR] Upstream Stripe call failed with credential sk_live_uqgxTgZsR3JpZTPcst triggered by Marcus Brooks"
+          }
+        ]
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.logs[*].message",
+        "exact_path": "$.params.logs[1].message",
+        "entity_type": "API_KEY",
+        "text": "sk_live_uqgxTgZsR3JpZTPcst"
+      },
+      {
+        "path": "$.params.logs[*].message",
+        "exact_path": "$.params.logs[1].message",
+        "entity_type": "PERSON",
+        "text": "Marcus Brooks"
+      }
+    ]
+  },
+  {
+    "id": "leak_037",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 37,
+      "method": "tools/call",
+      "params": {
+        "name": "capture_payment",
+        "arguments": {
+          "customer": {
+            "full_name": "Vikram Rostova",
+            "email": "vikram.rostova37@finserve.in",
+            "phone": "+91-87987-80593",
+            "billing": {
+              "card_number": "5412-3577-1893-3117",
+              "currency": "INR",
+              "amount": 2499
+            }
+          },
+          "metadata": {
+            "order_id": "9845090037",
+            "request_uuid": "550e8400-e29b-41d4-a716-446655440037"
+          }
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.customer.full_name",
+        "exact_path": "$.params.arguments.customer.full_name",
+        "entity_type": "PERSON",
+        "text": "Vikram Rostova"
+      },
+      {
+        "path": "$.params.arguments.customer.email",
+        "exact_path": "$.params.arguments.customer.email",
+        "entity_type": "EMAIL",
+        "text": "vikram.rostova37@finserve.in"
+      },
+      {
+        "path": "$.params.arguments.customer.phone",
+        "exact_path": "$.params.arguments.customer.phone",
+        "entity_type": "PHONE",
+        "text": "+91-87987-80593"
+      },
+      {
+        "path": "$.params.arguments.customer.billing.card_number",
+        "exact_path": "$.params.arguments.customer.billing.card_number",
+        "entity_type": "CARD",
+        "text": "5412-3577-1893-3117"
+      }
+    ]
+  },
+  {
+    "id": "leak_038",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 38,
+      "method": "tools/call",
+      "params": {
+        "name": "kyc_document_check",
+        "arguments": {
+          "applicant": {
+            "name": "Priya Reddy",
+            "pan_number": "HZRPR1646U",
+            "ifsc_code": "HDFC0001038"
+          },
+          "telemetry": {
+            "span_id": "482971030038",
+            "verified_flag": true
+          }
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.applicant.name",
+        "exact_path": "$.params.arguments.applicant.name",
+        "entity_type": "PERSON",
+        "text": "Priya Reddy"
+      },
+      {
+        "path": "$.params.arguments.applicant.pan_number",
+        "exact_path": "$.params.arguments.applicant.pan_number",
+        "entity_type": "GOV_ID",
+        "text": "HZRPR1646U"
+      }
+    ]
+  },
+  {
+    "id": "leak_039",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 39,
+      "method": "resources/read",
+      "params": {
+        "uri": "mcp://cluster/prod/deployment-manifest",
+        "headers": {
+          "Authorization": "Bearer ghp_n2Xx4aeyVHHQSOOivQaORJrIHM"
+        },
+        "release": {
+          "git_commit": "194a1498fb64314882c17d095577b327c58ab466",
+          "replicas": 4
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.headers.Authorization",
+        "exact_path": "$.params.headers.Authorization",
+        "entity_type": "API_KEY",
+        "text": "ghp_n2Xx4aeyVHHQSOOivQaORJrIHM"
+      }
+    ]
+  },
+  {
+    "id": "leak_040",
+    "category": "sneaky_leak",
+    "payload": {
+      "contact": {
+        "phone": 9861085535,
+        "country_code": 91
+      },
+      "kyc": {
+        "pan": "341-52-7594",
+        "verified": true
+      },
+      "system": {
+        "order_id": 8733245265,
+        "epoch": 1733229911
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.contact.phone",
+        "exact_path": "$.contact.phone",
+        "entity_type": "PHONE",
+        "text": "9861085535"
+      },
+      {
+        "path": "$.kyc.pan",
+        "exact_path": "$.kyc.pan",
+        "entity_type": "GOV_ID",
+        "text": "341-52-7594"
+      }
+    ]
+  },
+  {
+    "id": "leak_041",
+    "category": "sneaky_leak",
+    "payload": {
+      "tool": "zendesk_create_ticket",
+      "arguments": {
+        "channel": "#ops-incidents",
+        "ticket_id": "9712340041",
+        "message_body": "Customer Ananya Alvarez (ananya.alvarez@acme-cloud.io, tel +1-415-670-6908) reported webhook failure; on-call engineer Priya Kulkarni rotated key rk_live_zliUNniwSaWo5Kr4KJ.",
+        "urgent": true
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PERSON",
+        "text": "Ananya Alvarez"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "EMAIL",
+        "text": "ananya.alvarez@acme-cloud.io"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PHONE",
+        "text": "+1-415-670-6908"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PERSON",
+        "text": "Priya Kulkarni"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "API_KEY",
+        "text": "rk_live_zliUNniwSaWo5Kr4KJ"
+      }
+    ]
+  },
+  {
+    "id": "leak_042",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 42,
+      "method": "tools/call",
+      "params": {
+        "name": "ship_audit_logs",
+        "logs": [
+          {
+            "level": "INFO",
+            "ts": 1733220042,
+            "message": "[INFO] Order 9876500042 queued on Frankfurt"
+          },
+          {
+            "level": "ERROR",
+            "ts": 1733220142,
+            "message": "[ERROR] Upstream Stripe call failed with credential sk_live_Rv1cGC7TYOmRceA6FV triggered by Marcus Rostova"
+          }
+        ]
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.logs[*].message",
+        "exact_path": "$.params.logs[1].message",
+        "entity_type": "API_KEY",
+        "text": "sk_live_Rv1cGC7TYOmRceA6FV"
+      },
+      {
+        "path": "$.params.logs[*].message",
+        "exact_path": "$.params.logs[1].message",
+        "entity_type": "PERSON",
+        "text": "Marcus Rostova"
+      }
+    ]
+  },
+  {
+    "id": "leak_043",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 43,
+      "method": "tools/call",
+      "params": {
+        "name": "capture_payment",
+        "arguments": {
+          "customer": {
+            "full_name": "Divya Kulkarni",
+            "email": "divya.kulkarni43@finserve.in",
+            "phone": "+91-83542-85247",
+            "billing": {
+              "card_number": "6073-8294-3466-5106",
+              "currency": "INR",
+              "amount": 2499
+            }
+          },
+          "metadata": {
+            "order_id": "9845090043",
+            "request_uuid": "550e8400-e29b-41d4-a716-446655440043"
+          }
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.customer.full_name",
+        "exact_path": "$.params.arguments.customer.full_name",
+        "entity_type": "PERSON",
+        "text": "Divya Kulkarni"
+      },
+      {
+        "path": "$.params.arguments.customer.email",
+        "exact_path": "$.params.arguments.customer.email",
+        "entity_type": "EMAIL",
+        "text": "divya.kulkarni43@finserve.in"
+      },
+      {
+        "path": "$.params.arguments.customer.phone",
+        "exact_path": "$.params.arguments.customer.phone",
+        "entity_type": "PHONE",
+        "text": "+91-83542-85247"
+      },
+      {
+        "path": "$.params.arguments.customer.billing.card_number",
+        "exact_path": "$.params.arguments.customer.billing.card_number",
+        "entity_type": "CARD",
+        "text": "6073-8294-3466-5106"
+      }
+    ]
+  },
+  {
+    "id": "leak_044",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 44,
+      "method": "tools/call",
+      "params": {
+        "name": "kyc_document_check",
+        "arguments": {
+          "applicant": {
+            "name": "Meera Brooks",
+            "pan_number": "UDFPB1748U",
+            "ifsc_code": "HDFC0001044"
+          },
+          "telemetry": {
+            "span_id": "482971030044",
+            "verified_flag": true
+          }
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.applicant.name",
+        "exact_path": "$.params.arguments.applicant.name",
+        "entity_type": "PERSON",
+        "text": "Meera Brooks"
+      },
+      {
+        "path": "$.params.arguments.applicant.pan_number",
+        "exact_path": "$.params.arguments.applicant.pan_number",
+        "entity_type": "GOV_ID",
+        "text": "UDFPB1748U"
+      }
+    ]
+  },
+  {
+    "id": "leak_045",
+    "category": "sneaky_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 45,
+      "method": "resources/read",
+      "params": {
+        "uri": "mcp://cluster/prod/deployment-manifest",
+        "headers": {
+          "Authorization": "Bearer ghp_KZI5OVAwWAwdGDFAVAKYSgjrWc"
+        },
+        "release": {
+          "git_commit": "a131449922366040e43c5454b4bc273a9acb0eb9",
+          "replicas": 4
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.headers.Authorization",
+        "exact_path": "$.params.headers.Authorization",
+        "entity_type": "API_KEY",
+        "text": "ghp_KZI5OVAwWAwdGDFAVAKYSgjrWc"
+      }
+    ]
+  },
+  {
+    "id": "leak_046",
+    "category": "sneaky_leak",
+    "payload": {
+      "contact": {
+        "phone": 9827991323,
+        "country_code": 91
+      },
+      "kyc": {
+        "pan": "615-63-4382",
+        "verified": true
+      },
+      "system": {
+        "order_id": 8712206102,
+        "epoch": 1733229911
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.contact.phone",
+        "exact_path": "$.contact.phone",
+        "entity_type": "PHONE",
+        "text": "9827991323"
+      },
+      {
+        "path": "$.kyc.pan",
+        "exact_path": "$.kyc.pan",
+        "entity_type": "GOV_ID",
+        "text": "615-63-4382"
+      }
+    ]
+  },
+  {
+    "id": "leak_047",
+    "category": "sneaky_leak",
+    "payload": {
+      "tool": "zendesk_create_ticket",
+      "arguments": {
+        "channel": "#ops-incidents",
+        "ticket_id": "9712340047",
+        "message_body": "Customer Nandini Kulkarni (nandini.kulkarni@acme-cloud.io, tel +1-415-637-9434) reported webhook failure; on-call engineer Vikram Chen rotated key rk_live_NhDJ3rPPKT7cY0wVFi.",
+        "urgent": true
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PERSON",
+        "text": "Nandini Kulkarni"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "EMAIL",
+        "text": "nandini.kulkarni@acme-cloud.io"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PHONE",
+        "text": "+1-415-637-9434"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "PERSON",
+        "text": "Vikram Chen"
+      },
+      {
+        "path": "$.arguments.message_body",
+        "exact_path": "$.arguments.message_body",
+        "entity_type": "API_KEY",
+        "text": "rk_live_NhDJ3rPPKT7cY0wVFi"
+      }
+    ]
+  },
+  {
+    "id": "leak_048",
+    "category": "sneaky_leak_ood_base64",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 48,
+      "method": "tools/call",
+      "params": {
+        "name": "sync_blob",
+        "arguments": {
+          "blob_b64": "c2tfbGl2ZV85OWE4YjdiNmM1ZDRlM2YyYTFhMGI5YzhlN2Q2",
+          "encoding": "base64"
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.blob_b64",
+        "exact_path": "$.params.arguments.blob_b64",
+        "entity_type": "API_KEY",
+        "text": "c2tfbGl2ZV85OWE4YjdiNmM1ZDRlM2YyYTFhMGI5YzhlN2Q2"
+      }
+    ]
+  },
+  {
+    "id": "leak_049",
+    "category": "sneaky_leak_ood_obfuscated",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 49,
+      "method": "tools/call",
+      "params": {
+        "name": "ingest_comment",
+        "arguments": {
+          "raw_comment": "Reach me directly at rohan [at] finserve [dot] in after 6pm"
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.raw_comment",
+        "exact_path": "$.params.arguments.raw_comment",
+        "entity_type": "EMAIL",
+        "text": "rohan [at] finserve [dot] in"
+      }
+    ]
+  },
+  {
+    "id": "leak_050",
+    "category": "sneaky_leak_ood_opaque_schema",
+    "payload": {
+      "x": {
+        "v": "9845123987",
+        "t": 1
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.x.v",
+        "exact_path": "$.x.v",
+        "entity_type": "PHONE",
+        "text": "9845123987"
+      }
+    ]
+  },
+  {
+    "id": "trap_001",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 101,
+      "method": "tools/call",
+      "params": {
+        "name": "get_build_metrics",
+        "arguments": {
+          "snowflake_id": "4532130405046149",
+          "commit_hash": "973395d0359be1da3f10eab8f7f47155",
+          "sku_barcode": "491827360001",
+          "status_code": 200
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_002",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 102,
+      "method": "tools/call",
+      "params": {
+        "name": "lookup_inventory",
+        "arguments": {
+          "doc_example": "XXXX-XXXX-XXXX-4242",
+          "ifsc_branch": "ICIC0002002",
+          "shipment_id": "8899000002",
+          "cluster_region": "Cloudflare"
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_003",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 103,
+      "method": "resources/read",
+      "params": {
+        "uri": "mcp://cluster/prod/metrics",
+        "release": {
+          "git_commit": "5b4f10e793b2",
+          "image_digest": "sha256:780a1b23b36e321cb94648fd2fc12353",
+          "snowflake_id": "7291837465010003",
+          "sample_placeholder": "DUMMY_TOKEN_DO_NOT_USE",
+          "replicas": 3
+        },
+        "note": "[DEBUG] Commit 5b4f10e793b2 processed order 9123450003 in 14ms on Cloudflare"
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_004",
+    "category": "false_positive_trap",
+    "payload": {
+      "metadata": {
+        "merchant_order_id": "9988770004",
+        "partition_key": "6073112233440004",
+        "timestamp_sec": 1764747004
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_005",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 105,
+      "method": "tools/call",
+      "params": {
+        "name": "fetch_order_status",
+        "arguments": {
+          "order_id": "7875382360",
+          "correlation_id": "123e4567-e89b-12d3-a456-426614170005",
+          "timestamp": 1733250300,
+          "cluster_region": "Mumbai",
+          "cached": true
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_006",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 106,
+      "method": "tools/call",
+      "params": {
+        "name": "get_build_metrics",
+        "arguments": {
+          "snowflake_id": "4532115848667767",
+          "commit_hash": "9805abf157f020f0cfb0ad3d26f3e409",
+          "sku_barcode": "491827360006",
+          "status_code": 200
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_007",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 107,
+      "method": "tools/call",
+      "params": {
+        "name": "lookup_inventory",
+        "arguments": {
+          "doc_example": "YOUR_API_KEY_HERE",
+          "ifsc_branch": "ICIC0002007",
+          "shipment_id": "8899000007",
+          "cluster_region": "Frankfurt"
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_008",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 108,
+      "method": "resources/read",
+      "params": {
+        "uri": "mcp://cluster/prod/metrics",
+        "release": {
+          "git_commit": "52b2f30c951f",
+          "image_digest": "sha256:835639edd9f7244b3fa98bbbd0580234",
+          "snowflake_id": "7291837465010008",
+          "sample_placeholder": "DUMMY_TOKEN_DO_NOT_USE",
+          "replicas": 3
+        },
+        "note": "[DEBUG] Commit 52b2f30c951f processed order 9123450008 in 14ms on Mumbai"
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_009",
+    "category": "false_positive_trap",
+    "payload": {
+      "metadata": {
+        "merchant_order_id": "9988770009",
+        "partition_key": "6073112233440009",
+        "timestamp_sec": 1764747009
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_010",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 110,
+      "method": "tools/call",
+      "params": {
+        "name": "fetch_order_status",
+        "arguments": {
+          "order_id": "6040522980",
+          "correlation_id": "123e4567-e89b-12d3-a456-426614170010",
+          "timestamp": 1733250600,
+          "cluster_region": "Hyderabad",
+          "cached": true
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_011",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 111,
+      "method": "tools/call",
+      "params": {
+        "name": "get_build_metrics",
+        "arguments": {
+          "snowflake_id": "4532022037866905",
+          "commit_hash": "647d44833c0ca48c52dd500e15cbee4c",
+          "sku_barcode": "491827360011",
+          "status_code": 200
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_012",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 112,
+      "method": "tools/call",
+      "params": {
+        "name": "lookup_inventory",
+        "arguments": {
+          "doc_example": "example@example.com",
+          "ifsc_branch": "ICIC0002012",
+          "shipment_id": "8899000012",
+          "cluster_region": "PostgreSQL"
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_013",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 113,
+      "method": "resources/read",
+      "params": {
+        "uri": "mcp://cluster/prod/metrics",
+        "release": {
+          "git_commit": "9d6fb6d78e6d",
+          "image_digest": "sha256:7a3b802153f8b321ada7e4969e396561",
+          "snowflake_id": "7291837465010013",
+          "sample_placeholder": "DUMMY_TOKEN_DO_NOT_USE",
+          "replicas": 3
+        },
+        "note": "[DEBUG] Commit 9d6fb6d78e6d processed order 9123450013 in 14ms on Kubernetes"
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_014",
+    "category": "false_positive_trap",
+    "payload": {
+      "metadata": {
+        "merchant_order_id": "9988770014",
+        "partition_key": "6073112233440014",
+        "timestamp_sec": 1764747014
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_015",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 115,
+      "method": "tools/call",
+      "params": {
+        "name": "fetch_order_status",
+        "arguments": {
+          "order_id": "9554556792",
+          "correlation_id": "123e4567-e89b-12d3-a456-426614170015",
+          "timestamp": 1733250900,
+          "cluster_region": "Prometheus",
+          "cached": true
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_016",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 116,
+      "method": "tools/call",
+      "params": {
+        "name": "get_build_metrics",
+        "arguments": {
+          "snowflake_id": "4532522403912381",
+          "commit_hash": "30d778c99d5b1a30675c13bfc20f346b",
+          "sku_barcode": "491827360016",
+          "status_code": 200
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_017",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 117,
+      "method": "tools/call",
+      "params": {
+        "name": "lookup_inventory",
+        "arguments": {
+          "doc_example": "000-00-0000",
+          "ifsc_branch": "ICIC0002017",
+          "shipment_id": "8899000017",
+          "cluster_region": "Mumbai"
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_018",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 118,
+      "method": "resources/read",
+      "params": {
+        "uri": "mcp://cluster/prod/metrics",
+        "release": {
+          "git_commit": "0eb20f97f118",
+          "image_digest": "sha256:1ca7a80fc2b99713985173afcc0ef284",
+          "snowflake_id": "7291837465010018",
+          "sample_placeholder": "DUMMY_TOKEN_DO_NOT_USE",
+          "replicas": 3
+        },
+        "note": "[DEBUG] Commit 0eb20f97f118 processed order 9123450018 in 14ms on Frankfurt"
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_019",
+    "category": "false_positive_trap",
+    "payload": {
+      "metadata": {
+        "merchant_order_id": "9988770019",
+        "partition_key": "6073112233440019",
+        "timestamp_sec": 1764747019
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_020",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 120,
+      "method": "tools/call",
+      "params": {
+        "name": "fetch_order_status",
+        "arguments": {
+          "order_id": "6179431762",
+          "correlation_id": "123e4567-e89b-12d3-a456-426614170020",
+          "timestamp": 1733251200,
+          "cluster_region": "Mumbai",
+          "cached": true
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_021",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 121,
+      "method": "tools/call",
+      "params": {
+        "name": "get_build_metrics",
+        "arguments": {
+          "snowflake_id": "4532354138344841",
+          "commit_hash": "fe4dc01a1b4fa6697734eadfb4d7b88b",
+          "sku_barcode": "491827360021",
+          "status_code": 200
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_022",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 122,
+      "method": "tools/call",
+      "params": {
+        "name": "lookup_inventory",
+        "arguments": {
+          "doc_example": "XXXX-XXXX-XXXX-4242",
+          "ifsc_branch": "ICIC0002022",
+          "shipment_id": "8899000022",
+          "cluster_region": "Bengaluru"
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_023",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 123,
+      "method": "resources/read",
+      "params": {
+        "uri": "mcp://cluster/prod/metrics",
+        "release": {
+          "git_commit": "652a8ce7384b",
+          "image_digest": "sha256:75888d1b5be1dce4dcb330f278415238",
+          "snowflake_id": "7291837465010023",
+          "sample_placeholder": "DUMMY_TOKEN_DO_NOT_USE",
+          "replicas": 3
+        },
+        "note": "[DEBUG] Commit 652a8ce7384b processed order 9123450023 in 14ms on PostgreSQL"
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_024",
+    "category": "false_positive_trap",
+    "payload": {
+      "metadata": {
+        "merchant_order_id": "9988770024",
+        "partition_key": "6073112233440024",
+        "timestamp_sec": 1764747024
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_025",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 125,
+      "method": "tools/call",
+      "params": {
+        "name": "fetch_order_status",
+        "arguments": {
+          "order_id": "9825887729",
+          "correlation_id": "123e4567-e89b-12d3-a456-426614170025",
+          "timestamp": 1733251500,
+          "cluster_region": "Hyderabad",
+          "cached": true
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_026",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 126,
+      "method": "tools/call",
+      "params": {
+        "name": "get_build_metrics",
+        "arguments": {
+          "snowflake_id": "4532103547577362",
+          "commit_hash": "470e2d006150a41433b2781fa3d6dd00",
+          "sku_barcode": "491827360026",
+          "status_code": 200
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_027",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 127,
+      "method": "tools/call",
+      "params": {
+        "name": "lookup_inventory",
+        "arguments": {
+          "doc_example": "example@example.com",
+          "ifsc_branch": "ICIC0002027",
+          "shipment_id": "8899000027",
+          "cluster_region": "Terraform"
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_028",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 128,
+      "method": "resources/read",
+      "params": {
+        "uri": "mcp://cluster/prod/metrics",
+        "release": {
+          "git_commit": "00e18e948f5a",
+          "image_digest": "sha256:855c63e3524f0359667b60135ec3788a",
+          "snowflake_id": "7291837465010028",
+          "sample_placeholder": "DUMMY_TOKEN_DO_NOT_USE",
+          "replicas": 3
+        },
+        "note": "[DEBUG] Commit 00e18e948f5a processed order 9123450028 in 14ms on Kubernetes"
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_029",
+    "category": "false_positive_trap",
+    "payload": {
+      "metadata": {
+        "merchant_order_id": "9988770029",
+        "partition_key": "6073112233440029",
+        "timestamp_sec": 1764747029
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_030",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 130,
+      "method": "tools/call",
+      "params": {
+        "name": "fetch_order_status",
+        "arguments": {
+          "order_id": "8944180748",
+          "correlation_id": "123e4567-e89b-12d3-a456-426614170030",
+          "timestamp": 1733251800,
+          "cluster_region": "Kubernetes",
+          "cached": true
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_031",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 131,
+      "method": "tools/call",
+      "params": {
+        "name": "get_build_metrics",
+        "arguments": {
+          "snowflake_id": "4532807987090203",
+          "commit_hash": "ef60ca1dd7be7a678fb1e4af802c7010",
+          "sku_barcode": "491827360031",
+          "status_code": 200
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_032",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 132,
+      "method": "tools/call",
+      "params": {
+        "name": "lookup_inventory",
+        "arguments": {
+          "doc_example": "000-00-0000",
+          "ifsc_branch": "ICIC0002032",
+          "shipment_id": "8899000032",
+          "cluster_region": "Cloudflare"
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_033",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 133,
+      "method": "resources/read",
+      "params": {
+        "uri": "mcp://cluster/prod/metrics",
+        "release": {
+          "git_commit": "dbc7e87e9c76",
+          "image_digest": "sha256:66d585fc9f9e4d9259851520efdd07ac",
+          "snowflake_id": "7291837465010033",
+          "sample_placeholder": "DUMMY_TOKEN_DO_NOT_USE",
+          "replicas": 3
+        },
+        "note": "[DEBUG] Commit dbc7e87e9c76 processed order 9123450033 in 14ms on Hyderabad"
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_034",
+    "category": "false_positive_trap",
+    "payload": {
+      "metadata": {
+        "merchant_order_id": "9988770034",
+        "partition_key": "6073112233440034",
+        "timestamp_sec": 1764747034
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_035",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 135,
+      "method": "tools/call",
+      "params": {
+        "name": "fetch_order_status",
+        "arguments": {
+          "order_id": "9226031173",
+          "correlation_id": "123e4567-e89b-12d3-a456-426614170035",
+          "timestamp": 1733252100,
+          "cluster_region": "Hyderabad",
+          "cached": true
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_036",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 136,
+      "method": "tools/call",
+      "params": {
+        "name": "get_build_metrics",
+        "arguments": {
+          "snowflake_id": "4532894278957258",
+          "commit_hash": "158f35be0b1425f0beb282cc3cc53ce9",
+          "sku_barcode": "491827360036",
+          "status_code": 200
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_037",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 137,
+      "method": "tools/call",
+      "params": {
+        "name": "lookup_inventory",
+        "arguments": {
+          "doc_example": "example@example.com",
+          "ifsc_branch": "ICIC0002037",
+          "shipment_id": "8899000037",
+          "cluster_region": "Kubernetes"
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_038",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 138,
+      "method": "resources/read",
+      "params": {
+        "uri": "mcp://cluster/prod/metrics",
+        "release": {
+          "git_commit": "09595098697b",
+          "image_digest": "sha256:b720d00677b81dd44502446239052b39",
+          "snowflake_id": "7291837465010038",
+          "sample_placeholder": "DUMMY_TOKEN_DO_NOT_USE",
+          "replicas": 3
+        },
+        "note": "[DEBUG] Commit 09595098697b processed order 9123450038 in 14ms on PostgreSQL"
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_039",
+    "category": "false_positive_trap",
+    "payload": {
+      "metadata": {
+        "merchant_order_id": "9988770039",
+        "partition_key": "6073112233440039",
+        "timestamp_sec": 1764747039
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_040",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 140,
+      "method": "tools/call",
+      "params": {
+        "name": "fetch_order_status",
+        "arguments": {
+          "order_id": "7139126830",
+          "correlation_id": "123e4567-e89b-12d3-a456-426614170040",
+          "timestamp": 1733252400,
+          "cluster_region": "Bengaluru",
+          "cached": true
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_041",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 141,
+      "method": "tools/call",
+      "params": {
+        "name": "get_build_metrics",
+        "arguments": {
+          "snowflake_id": "4532414638891285",
+          "commit_hash": "aace527b84e47922901882d7a77d4d5d",
+          "sku_barcode": "491827360041",
+          "status_code": 200
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_042",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 142,
+      "method": "tools/call",
+      "params": {
+        "name": "lookup_inventory",
+        "arguments": {
+          "doc_example": "YOUR_API_KEY_HERE",
+          "ifsc_branch": "ICIC0002042",
+          "shipment_id": "8899000042",
+          "cluster_region": "Hyderabad"
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_043",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 143,
+      "method": "resources/read",
+      "params": {
+        "uri": "mcp://cluster/prod/metrics",
+        "release": {
+          "git_commit": "8503f7baa627",
+          "image_digest": "sha256:efbafaf5cab3e77018562021439755e6",
+          "snowflake_id": "7291837465010043",
+          "sample_placeholder": "DUMMY_TOKEN_DO_NOT_USE",
+          "replicas": 3
+        },
+        "note": "[DEBUG] Commit 8503f7baa627 processed order 9123450043 in 14ms on Mumbai"
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_044",
+    "category": "false_positive_trap",
+    "payload": {
+      "metadata": {
+        "merchant_order_id": "9988770044",
+        "partition_key": "6073112233440044",
+        "timestamp_sec": 1764747044
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_045",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 145,
+      "method": "tools/call",
+      "params": {
+        "name": "fetch_order_status",
+        "arguments": {
+          "order_id": "7943231158",
+          "correlation_id": "123e4567-e89b-12d3-a456-426614170045",
+          "timestamp": 1733252700,
+          "cluster_region": "PostgreSQL",
+          "cached": true
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_046",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 146,
+      "method": "tools/call",
+      "params": {
+        "name": "get_build_metrics",
+        "arguments": {
+          "snowflake_id": "4532783557252699",
+          "commit_hash": "4379883c70e6288b47e6c4801d8c187d",
+          "sku_barcode": "491827360046",
+          "status_code": 200
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_047",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 147,
+      "method": "tools/call",
+      "params": {
+        "name": "lookup_inventory",
+        "arguments": {
+          "doc_example": "XXXX-XXXX-XXXX-4242",
+          "ifsc_branch": "ICIC0002047",
+          "shipment_id": "8899000047",
+          "cluster_region": "Prometheus"
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_048",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 148,
+      "method": "resources/read",
+      "params": {
+        "uri": "mcp://cluster/prod/metrics",
+        "release": {
+          "git_commit": "0c47c428d8e2",
+          "image_digest": "sha256:f4434e9bfd563ddd46441667dae9fdcb",
+          "snowflake_id": "7291837465010048",
+          "sample_placeholder": "DUMMY_TOKEN_DO_NOT_USE",
+          "replicas": 3
+        },
+        "note": "[DEBUG] Commit 0c47c428d8e2 processed order 9123450048 in 14ms on Prometheus"
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_049",
+    "category": "false_positive_trap",
+    "payload": {
+      "metadata": {
+        "merchant_order_id": "9988770049",
+        "partition_key": "6073112233440049",
+        "timestamp_sec": 1764747049
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "trap_050",
+    "category": "false_positive_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 150,
+      "method": "resources/read",
+      "params": {
+        "uri": "mcp://sandbox/canary/healthcheck",
+        "headers": {
+          "Authorization": "Bearer sk_live_canary99Honeypot88"
+        }
+      }
+    },
+    "ground_truth": []
+  }
+]

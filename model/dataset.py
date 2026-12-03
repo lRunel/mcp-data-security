@@ -7,13 +7,13 @@ import json
 import random
 import re
 import string
-from typing import Any, Dict, List, Optional, Sequence, Tuple
-
-import torch
-from torch.utils.data import Dataset
+from typing import TYPE_CHECKING, Any, Dict, List, Optional, Sequence, Tuple
 
 import cpp_scanner
-from model import ID2LABEL, LABEL2ID
+from model import LABEL2ID
+
+if TYPE_CHECKING:
+    import torch
 
 MAX_PATH_SLOTS = 8
 PATH_VOCAB_SIZE = 4096
@@ -816,7 +816,7 @@ def encode_json_payload(
     )
 
 
-class StructGuardDataset(Dataset):
+class StructGuardDataset:
     """PyTorch Dataset yielding paired (original, key-shuffled) MCP payloads for consistency training."""
 
     def __init__(
@@ -844,6 +844,8 @@ class StructGuardDataset(Dataset):
         return len(self.samples)
 
     def _encode_single(self, raw_json: str, spans: List[GroundTruthSpan]) -> Dict[str, Any]:
+        import torch
+
         enc = encode_json_payload(raw_json, self.tokenizer, spans, max_seq_len=self.max_seq_len)
         # Track canonical (exact_path, val_char_start, val_char_end) per token to align shuffled pairs
         keys: List[Optional[Tuple[str, int, int]]] = []
@@ -883,6 +885,8 @@ def collate_struct_batch(
     batch: List[Dict[str, Any]], pad_token_id: int = 0
 ) -> Dict[str, Any]:
     """Pad variable-length sequences (or consistency pairs) into contiguous batch tensors."""
+    import torch
+
     if "view_a" in batch[0]:
         batch_a = collate_struct_batch([b["view_a"] for b in batch], pad_token_id=pad_token_id)
         batch_b = collate_struct_batch([b["view_b"] for b in batch], pad_token_id=pad_token_id)

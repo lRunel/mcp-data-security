@@ -1,0 +1,53 @@
+{
+  "results": [
+    {
+      "engine": "Regex Baseline",
+      "engine_key": "regex",
+      "precision": 0.3927,
+      "recall": 0.9225,
+      "f1": 0.5509,
+      "fpr_pct": 44.01,
+      "trap_payload_fpr_pct": 100.0,
+      "tp": 119,
+      "fp": 184,
+      "fn": 10,
+      "p50_ms": 0.04,
+      "p95_ms": 0.07,
+      "p99_ms": 0.07,
+      "peak_ram_mb": 920.3
+    },
+    {
+      "engine": "Microsoft Presidio",
+      "engine_key": "presidio",
+      "precision": 0.3814,
+      "recall": 0.9225,
+      "f1": 0.5397,
+      "fpr_pct": 33.85,
+      "trap_payload_fpr_pct": 100.0,
+      "tp": 119,
+      "fp": 193,
+      "fn": 10,
+      "p50_ms": 0.86,
+      "p95_ms": 1.52,
+      "p99_ms": 1.58,
+      "peak_ram_mb": 924.1
+    },
+    {
+      "engine": "StructDeBERTa (INT8 ONNX)",
+      "engine_key": "struct_deberta",
+      "precision": 0.9921,
+      "recall": 0.9767,
+      "f1": 0.9844,
+      "fpr_pct": 0.26,
+      "trap_payload_fpr_pct": 2.0,
+      "tp": 126,
+      "fp": 1,
+      "fn": 3,
+      "p50_ms": 3.71,
+      "p95_ms": 6.03,
+      "p99_ms": 6.39,
+      "peak_ram_mb": 1183.4
+    }
+  ],
+  "markdown_table": "| Engine | Precision | Recall | F1 Score | False Positive Rate (%) | p50 (ms) | p95 (ms) | p99 (ms) | Peak RAM (MB) |\n| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |\n| **Regex Baseline** | 0.3927 | 0.9225 | **0.5509** | 44.01% | 0.04 | 0.07 | 0.07 | 920.3 |\n| **Microsoft Presidio** | 0.3814 | 0.9225 | **0.5397** | 33.85% | 0.86 | 1.52 | 1.58 | 924.1 |\n| **StructDeBERTa (INT8 ONNX)** | 0.9921 | 0.9767 | **0.9844** | 0.26% | 3.71 | 6.03 | 6.39 | 1183.4 |"
+}
