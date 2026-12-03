@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 ROOT = Path(__file__).resolve().parent
 SIZES = {"portrait": (1080, 1350), "landscape": (1920, 1080)}
 ROOT_FONT = {"portrait": 18, "landscape": 20}
-TOTAL = 87.0
+TOTAL = 89.0
 
 
 def open_page(p, mode: str):
