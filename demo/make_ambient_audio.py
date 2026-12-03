@@ -22,13 +22,14 @@ def ensure_track(cache_path: Path) -> Path:
 
 
 def prepare_bed_wav(src_audio: Path, out_wav: Path, duration: float = DURATION) -> Path:
-    """Trim to 89s, keep level polite (~-20 dBFS), and apply smooth fade-in / fade-out."""
+    """Trim to 89s, soften highs (3.2 kHz LPF), keep very quiet (~-34 dBFS), and apply smooth fades."""
     out_wav.parent.mkdir(parents=True, exist_ok=True)
     fade_out_start = max(0.0, duration - 3.5)
     af = (
         f"atrim=0:{duration},asetpts=PTS-STARTPTS,"
-        f"volume=-4dB,"
-        f"afade=t=in:st=0:d=1.5,"
+        f"lowpass=f=3200,"
+        f"volume=-16dB,"
+        f"afade=t=in:st=0:d=2.0,"
         f"afade=t=out:st={fade_out_start}:d=3.5"
     )
     cmd = [
