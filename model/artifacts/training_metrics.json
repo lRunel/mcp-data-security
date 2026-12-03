@@ -1,0 +1,7 @@
+{
+  "val_loss": 0.00015892982482910157,
+  "precision": 1.0,
+  "recall": 1.0,
+  "f1": 1.0,
+  "key_shuffle_consistency": 1.0
+}

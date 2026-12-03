@@ -25,9 +25,11 @@ Makefile
 compile_commands.json
 
 # Model Checkpoints & Intermediate Artifacts
+.hf_cache/
 model/checkpoints/
-model/artifacts/*.fp32.onnx
+model/artifacts/*.onnx
 model/artifacts/*.onnx.data
+model/artifacts/tokenizer/
 *.pt
 *.pth
 *.safetensors
