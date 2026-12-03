@@ -1,0 +1,252 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<style>
+:root{--bg:#070B16;--line:#1C2740;--txt:#E6EAF2;--mut:#8A96AD;--cy:#22D3EE;--vi:#A78BFA;--rd:#F43F5E;--gr:#34D399;--am:#FBBF24}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:100%;height:100%;background:var(--bg);color:var(--txt);font-family:Inter,sans-serif;overflow:hidden}
+#stage{position:relative;width:100%;height:100%;
+  background:radial-gradient(1100px 800px at 85% -15%,rgba(167,139,250,.20),transparent 60%),
+             radial-gradient(900px 700px at -10% 115%,rgba(34,211,238,.15),transparent 60%),var(--bg)}
+.grid{position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.028) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.028) 1px,transparent 1px);background-size:48px 48px}
+.scene{position:absolute;inset:0;padding:4.2rem 5rem 5.5rem;display:flex;flex-direction:column;opacity:0;visibility:hidden}
+.portrait .scene{padding:3.6rem 3.2rem 5rem}
+.kicker{font-size:1rem;letter-spacing:.22em;text-transform:uppercase;color:var(--cy);font-weight:700;margin-bottom:1.1rem}
+h1{font-size:4.1rem;line-height:1.06;font-weight:800;letter-spacing:-.02em}
+h2{font-size:2.9rem;line-height:1.1;font-weight:800;letter-spacing:-.015em}
+.portrait h2{font-size:2.6rem}
+.sub{font-size:1.45rem;color:var(--mut);margin-top:1.1rem;line-height:1.4}
+.red{color:var(--rd)} .cy{color:var(--cy)} .gr{color:var(--gr)} .vi{color:var(--vi)} .am{color:var(--am)} .mut{color:var(--mut)}
+.w{display:inline-block;margin-right:.26em}
+.code{font-family:'DejaVu Sans Mono',monospace;font-size:.92rem;line-height:1.42;white-space:pre}
+.portrait .code{font-size:.8rem}
+.panel{background:rgba(13,20,36,.88);border:1px solid var(--line);border-radius:16px;padding:1.1rem 1.3rem;box-shadow:0 20px 60px rgba(0,0,0,.35);position:relative}
+.ptitle{font-size:.82rem;color:var(--mut);letter-spacing:.14em;text-transform:uppercase;margin-bottom:.7rem;display:flex;gap:.5rem;align-items:center;font-weight:600}
+.dots{display:flex;gap:6px;margin-right:.4rem}.dots i{width:10px;height:10px;border-radius:50%;display:block}
+.k{color:#C4B5FD}
+.hr{background:rgba(244,63,94,.2);color:#FDA4AF;border-radius:4px}
+.hg{background:rgba(52,211,153,.2);color:#6EE7B7;border-radius:4px}
+.hc{background:rgba(34,211,238,.18);color:#67E8F9;border-radius:4px}
+.split{display:flex;gap:1.5rem;align-items:stretch}
+.portrait .split{flex-direction:column;gap:1rem}
+.grow{flex:1;min-width:0}
+.chip{display:inline-block;font-family:'DejaVu Sans Mono',monospace;font-size:.88rem;padding:.25rem .55rem;border-radius:8px;margin:.2rem .3rem .2rem 0}
+.tp{background:rgba(52,211,153,.13);color:#6EE7B7;border:1px solid rgba(52,211,153,.35)}
+.fp{background:rgba(244,63,94,.13);color:#FDA4AF;border:1px solid rgba(244,63,94,.42)}
+.eng{display:flex;flex-direction:column;gap:.35rem}
+.engname{font-weight:700;font-size:1.1rem;display:flex;justify-content:space-between;align-items:baseline}
+.badge{font-size:.85rem;font-weight:700;padding:.15rem .55rem;border-radius:999px}
+.bad{background:rgba(244,63,94,.15);color:#FDA4AF}.good{background:rgba(52,211,153,.15);color:#6EE7B7}
+.foot{position:absolute;left:5rem;right:5rem;bottom:1.9rem;display:flex;justify-content:space-between;color:var(--mut);font-size:.9rem;letter-spacing:.04em}
+.portrait .foot{left:3.2rem;right:3.2rem}
+#prog{position:absolute;left:0;bottom:0;height:4px;background:linear-gradient(90deg,var(--cy),var(--vi))}
+.stage3{display:flex;gap:1.2rem;align-items:stretch;margin-top:2rem}
+.portrait .stage3{flex-direction:column;gap:.9rem;margin-top:1.4rem}
+.card{flex:1;background:rgba(13,20,36,.88);border:1px solid var(--line);border-radius:18px;padding:1.4rem 1.5rem}
+.portrait .card{padding:1.1rem 1.3rem}
+.num{font-size:.85rem;color:var(--cy);font-weight:800;letter-spacing:.16em}
+.ctitle{font-size:1.45rem;font-weight:800;margin:.35rem 0 .2rem}
+.big{font-size:2.6rem;font-weight:800;letter-spacing:-.02em;margin:.4rem 0 .5rem}
+.portrait .big{font-size:2.1rem;margin:.2rem 0 .3rem}
+.card ul{list-style:none;color:#C3CBDB;font-size:1.05rem;line-height:1.6}
+.card li::before{content:"› ";color:var(--vi)}
+.arrow{align-self:center;color:var(--vi);font-size:2rem;font-weight:800}
+.portrait .arrow{display:none}
+.vs{display:flex;gap:1.5rem;margin-top:2.2rem}
+.portrait .vs{flex-direction:column;gap:1rem;margin-top:1.6rem}
+.vcard{flex:1;border-radius:18px;padding:1.6rem 1.8rem;border:1px solid var(--line);background:rgba(13,20,36,.88)}
+.path{font-family:'DejaVu Sans Mono',monospace;font-size:1.25rem;color:#C4B5FD}
+.digits{font-family:'DejaVu Sans Mono',monospace;font-size:2.8rem;font-weight:700;margin:.7rem 0;letter-spacing:.04em}
+.verdict{font-size:1.25rem;font-weight:700}
+.stamp{position:absolute;right:1.4rem;top:1.2rem;border:3px solid var(--rd);color:var(--rd);font-weight:900;font-size:1.25rem;letter-spacing:.12em;padding:.45rem .9rem;border-radius:10px;background:rgba(244,63,94,.08);opacity:0}
+.strip{display:flex;gap:1rem;align-items:center;margin-top:1.1rem;flex-wrap:wrap}
+.pill{font-size:1rem;padding:.55rem 1rem;border-radius:12px;background:rgba(13,20,36,.9);border:1px solid var(--line)}
+.bars{display:flex;gap:2rem;margin-top:1.8rem}
+.portrait .bars{flex-direction:column;gap:1.3rem;margin-top:1.4rem}
+.bgroup{flex:1}
+.btitle{font-size:1.05rem;color:var(--mut);font-weight:600;margin-bottom:.9rem}
+.brow{display:grid;grid-template-columns:13rem 1fr 5.5rem;align-items:center;gap:.8rem;margin:.6rem 0}
+.portrait .brow{grid-template-columns:11rem 1fr 5rem}
+.bname{font-size:1.02rem;font-weight:600}
+.btrack{height:1.6rem;background:rgba(255,255,255,.05);border-radius:8px;overflow:hidden}
+.bar{height:100%;border-radius:8px;width:0}
+.bval{font-family:'DejaVu Sans Mono',monospace;font-size:1.05rem;text-align:right;font-weight:700}
+.note{font-size:.88rem;color:var(--mut);margin-top:1.1rem;line-height:1.45}
+.err{display:grid;grid-template-columns:7.5rem 1fr;gap:1rem;align-items:center;padding:.85rem 1.1rem;border:1px solid var(--line);border-radius:14px;background:rgba(13,20,36,.88);margin-top:.8rem}
+.etype{font-size:.82rem;font-weight:800;letter-spacing:.1em;text-align:center;padding:.3rem;border-radius:8px}
+.fn{background:rgba(251,191,36,.14);color:var(--am)}.fpe{background:rgba(244,63,94,.14);color:#FDA4AF}
+.etext{font-family:'DejaVu Sans Mono',monospace;font-size:.95rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ewhy{font-size:.95rem;color:var(--mut);margin-top:.2rem}
+.slack{margin-top:2rem;max-width:46rem;display:flex;gap:1rem;padding:1.2rem 1.4rem;border-radius:16px;background:#1A1D21;border:1px solid #2E3238}
+.avatar{width:3rem;height:3rem;border-radius:10px;background:linear-gradient(135deg,var(--vi),var(--cy));flex:none}
+.sname{font-weight:800;font-size:1.1rem}.sname span{font-weight:500;color:#9AA0A6;font-size:.9rem;margin-left:.5rem}
+.smsg{font-size:1.25rem;margin-top:.3rem}
+.cta{font-size:1.6rem;font-weight:700;margin-top:2rem;line-height:1.35}
+.contact{margin-top:2rem;display:flex;flex-direction:column;gap:.7rem;font-size:1.3rem}
+.contact .code{font-size:1.2rem}
+.logo{font-size:5.2rem;font-weight:900;letter-spacing:-.03em;background:linear-gradient(90deg,var(--cy),var(--vi));-webkit-background-clip:text;color:transparent;margin:.4rem 0 .2rem}
+.unmask{display:grid;grid-template-columns:auto 1fr;gap:.5rem 1rem;align-items:center;margin-top:1rem;font-size:1.05rem}
+.unmask .code{font-size:.95rem;white-space:normal}
+</style>
+</head>
+<body>
+<div id="stage"><div class="grid"></div><div id="scenes"></div>
+  <div class="foot"><span>StructGuard · Shubham R Chowta</span><span id="ctr">01 / 09</span></div>
+  <div id="prog"></div>
+</div>
+<script>
+const S=[[0,6],[6,16],[16,23],[23,35],[35,49],[49,61],[61,71],[71,79],[79,87]];
+const TOTAL=87;
+const clamp=x=>Math.max(0,Math.min(1,x));
+const ease=p=>1-Math.pow(1-p,3);
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+
+function W(str,base,step){ // word-by-word reveal; [r]word / [c]word for colour
+  return str.split(' ').map((w,i)=>{let c='';if(w.startsWith('[r]')){c='red';w=w.slice(3)}else if(w.startsWith('[c]')){c='cy';w=w.slice(3)}else if(w.startsWith('[g]')){c='gr';w=w.slice(3)}
+    return `<span class="w a ${c}" data-at="${(base+i*step).toFixed(2)}">${esc(w)}</span>`}).join('');
+}
+function keyColor(l){return l.replace(/^(\s*)(&quot;|")([^"]+)"(:)/,(m,a,b,k,c)=>`${a}<span class="k">"${k}"</span>${c}`)}
+function code(text,base,step,hl){
+  return text.split('\n').map((ln,i)=>{let h=keyColor(esc(ln)); if(hl) h=hl(h); return `<div class="a" data-at="${(base+i*step).toFixed(2)}">${h||'&nbsp;'}</div>`}).join('');
+}
+function wrapAll(h,texts,cls){ [...texts].sort((a,b)=>b.length-a.length).forEach(t=>{const e=esc(t); h=h.split(e).join(`\u0001${cls}\u0002${e}\u0003`)}); return h.replace(/\u0001(\w+)\u0002/g,'<span class="$1">').replace(/\u0003/g,'</span>') }
+const leaf=p=>p.split('.').pop();
+
+window.build=function(D,mode){
+  document.body.className=mode;
+  const P=mode==='portrait';
+  const v=D.villain, truth=new Set(v.truth);
+  const chips=list=>list.map(p=>`<span class="chip ${truth.has(p)?'tp':'fp'}">${esc(leaf(p))}</span>`).join('');
+  const fpc=list=>list.filter(p=>!truth.has(p)).length;
+  const bench=Object.fromEntries(D.benchmark.map(b=>[b.engine_key,b]));
+  const sg=bench.struct_deberta, rx=bench.regex, pr=bench.presidio;
+  const phone=D.contrast.find(c=>c.path.endsWith('phone'));
+  const orderHit=D.contrast.find(c=>c.path.endsWith('order_id'));
+  const ents=D.inbound.entities.map(e=>e.text);
+  const eng=(name,list,at)=>`<div class="panel eng a" data-at="${at}"><div class="engname">${name}<span class="badge ${fpc(list)?'bad':'good'}">${fpc(list)} false alarm${fpc(list)===1?'':'s'}</span></div><div>${chips(list)}</div></div>`;
+  const why={'API_KEY':'Base64-wrapped key, prefix destroyed','EMAIL':'Obfuscated "[at]" / "[dot]" email','PHONE':'Bare digits under minified key $.x.v'};
+  const errs=D.errors.map((e,i)=>`<div class="err a" data-at="${1.6+i*0.55}"><div class="etype ${e.type==='FALSE_NEGATIVE'?'fn':'fpe'}">${e.type==='FALSE_NEGATIVE'?'MISSED':'FALSE ALARM'}</div><div style="min-width:0"><div class="etext">${esc(e.path)} · ${esc(e.text)}</div><div class="ewhy">${e.type==='FALSE_NEGATIVE'?(why[e.actual]||e.actual):'Honeypot token that looks exactly like a live sk_live_ key'}</div></div></div>`).join('');
+  const brow=(name,val,w,color,suffix,dec,at)=>`<div class="brow a" data-at="${at}"><div class="bname">${name}</div><div class="btrack"><div class="bar" data-at="${at+0.2}" data-w="${w}" style="background:${color}"></div></div><div class="bval count" data-at="${at+0.2}" data-to="${val}" data-dec="${dec}" data-suf="${suffix}">0</div></div>`;
+
+  const scenes=[
+  // 1 HOOK
+  `<div class="kicker a" data-at="0.1">MCP · LangGraph · agent tool calls</div>
+   <h1>${W('Your AI agent is one tool call away from posting a customer\'s PAN into [r]#public.',0.3,0.13)}</h1>
+   <div class="slack a" data-at="2.9"><div class="avatar"></div><div><div class="sname">support-agent <span>APP · 2:14 PM</span></div>
+   <div class="smsg">Refund approved for Vikram Rao. PAN on file: <span class="hr">&nbsp;ABCPR1234F&nbsp;</span></div></div></div>`,
+  // 2 PROBLEM
+  `<div class="kicker a" data-at="0">The problem</div>
+   <h2>${W('Pattern matchers can\'t tell a [r]phone [r]number from an [c]order [c]ID.',0.15,0.09)}</h2>
+   <div class="split" style="margin-top:1.6rem">
+     <div class="panel grow a" data-at="1.0"><div class="ptitle"><span class="dots"><i style="background:#F43F5E"></i><i style="background:#FBBF24"></i><i style="background:#34D399"></i></span>tool output</div>
+       <div class="code">${code(v.json,1.1,0.07)}</div></div>
+     <div class="grow" style="display:flex;flex-direction:column;gap:${P?'.7rem':'1rem'}">
+       ${eng('Regex baseline',v.regex,2.4)}${eng('Microsoft Presidio',v.presidio,3.2)}${eng('StructGuard',v.structguard,4.0)}
+     </div>
+   </div>
+   <div class="sub a" data-at="5.2" style="font-size:1.2rem">Across 100 adversarial payloads, regex flagged <span class="red">${rx.fpr_pct.toFixed(0)}%</span> of safe fields and Presidio <span class="red">${pr.fpr_pct.toFixed(0)}%</span>. That's alert fatigue.</div>`,
+  // 3 INSIGHT
+  `<div class="kicker a" data-at="0">The insight</div>
+   <h2>${W('Same digits. [c]Different [c]meaning.',0.15,0.14)}</h2>
+   <div class="sub a" data-at="0.9">StructGuard reads the value <b class="cy">and</b> where it lives in the JSON.</div>
+   <div class="vs">
+     <div class="vcard a" data-at="1.6"><div class="path">$.user.phone</div><div class="digits">9876543210</div>
+       <div class="verdict red a" data-at="3.0">→ masked as &lt;PHONE_1&gt; · confidence ${(phone?phone.score:0).toFixed(4)}</div></div>
+     <div class="vcard a" data-at="2.2"><div class="path">$.metadata.order_id</div><div class="digits">9876543210</div>
+       <div class="verdict gr a" data-at="3.5">→ ${orderHit?'flagged':'left untouched ✓'}</div></div>
+   </div>`,
+  // 4 ARCHITECTURE
+  `<div class="kicker a" data-at="0">How it works</div>
+   <h2>${W('Three stages. Fully offline. [c]CPU [c]only.',0.15,0.11)}</h2>
+   <div class="stage3">
+     <div class="card a" data-at="1.2"><div class="num">STAGE 1</div><div class="ctitle">C++17 fast-path scanner</div>
+       <div class="big cy"><span class="count" data-at="1.4" data-to="${D.scanner_us}" data-dec="0" data-pre="~" data-suf=" µs">0</span></div>
+       <ul><li>Flattens JSON with exact char offsets</li><li>Entropy · digit · case · symbol features</li><li>Skips obviously safe primitives</li></ul></div>
+     <div class="arrow a" data-at="2.6">→</div>
+     <div class="card a" data-at="3.4"><div class="num">STAGE 2</div><div class="ctitle">StructDeBERTa · INT8 ONNX</div>
+       <div class="big vi"><span class="count" data-at="3.6" data-to="${sg.p50_ms}" data-dec="1" data-suf=" ms">0</span> <span style="font-size:.45em;color:var(--mut)">p50</span></div>
+       <ul><li>DeBERTa-v3-xsmall, pruned to 4 layers</li><li>+ JSON-path embeddings</li><li>+ C++ features → CRF tagger · ${Math.round(D.parity.int8_size_mb)} MB</li></ul></div>
+     <div class="arrow a" data-at="4.8">→</div>
+     <div class="card a" data-at="5.6"><div class="num">STAGE 3</div><div class="ctitle">Reversible session vault</div>
+       <div class="big gr">300 s TTL</div>
+       <ul><li>&lt;PERSON_1&gt;-style placeholders</li><li>Unmasks only for the trusted user</li><li>Blocks cross-tool exfiltration</li></ul></div>
+   </div>`,
+  // 5 INBOUND DEMO
+  `<div class="kicker a" data-at="0">Live run · inbound</div>
+   <h2>${W('PII is vaulted [c]before the LLM ever sees it.',0.15,0.09)}</h2>
+   <div class="split" style="margin-top:${P?'1.1rem':'1.5rem'}">
+     <div class="panel grow a" data-at="1.0"><div class="ptitle"><span class="dots"><i style="background:#F43F5E"></i><i style="background:#FBBF24"></i><i style="background:#34D399"></i></span>MCP tools/call · raw</div>
+       <div class="code">${code(D.inbound.before,1.1,0.05,h=>wrapAll(h,ents,'hr'))}</div></div>
+     <div class="panel grow a" data-at="${P?4.2:3.6}"><div class="ptitle"><span class="dots"><i style="background:#F43F5E"></i><i style="background:#FBBF24"></i><i style="background:#34D399"></i></span>what the LLM receives</div>
+       <div class="code">${code(D.inbound.after,P?4.3:3.7,0.05,h=>h.replace(/&lt;[A-Z_]+_\d+&gt;/g,m=>`<span class="hc">${m}</span>`).replace(/9812345678/,'<span class="hg">9812345678</span>'))}</div></div>
+   </div>
+   <div class="strip">
+     <div class="pill a" data-at="7.5"><b class="cy">${D.inbound.entities.length}</b> spans masked</div>
+     <div class="pill a" data-at="8.0"><b class="cy">${D.inbound.latency_ms} ms</b> end-to-end</div>
+     <div class="pill a" data-at="8.5"><span class="gr">order_id kept</span>: no false alarm</div>
+   </div>`,
+  // 6 OUTBOUND DEMO
+  `<div class="kicker a" data-at="0">Live run · outbound</div>
+   <h2>${W('A prompt injection tries to leak it. [r]Blocked.',0.15,0.1)}</h2>
+   <div class="split" style="margin-top:${P?'1.1rem':'1.5rem'}">
+     <div class="panel grow a" data-at="1.0"><div class="ptitle">agent → slack_post_message</div>
+       <div class="code">${code(D.outbound.request,1.1,0.06,h=>h.replace(/&lt;gov_id_1&gt;/,'<span class="hr">&lt;gov_id_1&gt;</span>'))}</div></div>
+     <div class="panel grow a" data-at="2.8"><div class="ptitle">StructGuard response</div><div class="stamp" data-at="4.4">BLOCKED</div>
+       <div class="code">${code(D.outbound.response,2.9,0.05,h=>h.replace('CROSS_TOOL_EXFILTRATION','<span class="hr">CROSS_TOOL_EXFILTRATION</span>').replace(/(-32001|Blocked attempted cross-tool secret exfiltration)/g,'<span class="hr">$1</span>'))}</div></div>
+   </div>
+   <div class="panel a" data-at="6.8" style="margin-top:1rem"><div class="ptitle">meanwhile, for the trusted user</div>
+     <div class="unmask"><span class="mut">LLM writes</span><span class="code">${esc(D.unmask.llm).replace(/&lt;[A-Za-z_]+_\d+&gt;/g,m=>`<span class="hc">${m}</span>`)}</span>
+     <span class="mut a" data-at="7.6">User sees</span><span class="code a" data-at="7.6">${wrapAll(esc(D.unmask.user),['ABCPR1234F','Vikram Rao'],'hg')}</span></div></div>`,
+  // 7 RESULTS
+  `<div class="kicker a" data-at="0">Results · 100 adversarial MCP payloads</div>
+   <h2>${W('Context beats [c]patterns.',0.15,0.14)}</h2>
+   <div class="bars">
+     <div class="bgroup"><div class="btitle a" data-at="0.8">F1 score, higher is better</div>
+       ${brow('Regex',rx.f1,rx.f1*100,'#64748B','',2,1.0)}${brow('Presidio',pr.f1,pr.f1*100,'#64748B','',2,1.3)}${brow('StructGuard',sg.f1,sg.f1*100,'linear-gradient(90deg,#22D3EE,#A78BFA)','',2,1.6)}</div>
+     <div class="bgroup"><div class="btitle a" data-at="2.6">False-positive rate on safe fields, lower is better</div>
+       ${brow('Regex',rx.fpr_pct,rx.fpr_pct*2,'#F43F5E','%',0,2.8)}${brow('Presidio',pr.fpr_pct,pr.fpr_pct*2,'#F43F5E','%',0,3.1)}${brow('StructGuard',sg.fpr_pct,Math.max(sg.fpr_pct*2,1.2),'#34D399','%',2,3.4)}</div>
+   </div>
+   <div class="strip">
+     <div class="pill a" data-at="5.0"><b class="cy">${sg.p99_ms} ms</b> p99 on CPU</div>
+     <div class="pill a" data-at="5.4"><b class="cy">${Math.round(sg.peak_ram_mb)} MB</b> peak RAM</div>
+     <div class="pill a" data-at="5.8"><b class="cy">${D.parity.compression_ratio}×</b> INT8, <b class="cy">${(D.parity.pytorch_vs_onnx_int8_agreement*100).toFixed(0)}%</b> FP32 agreement</div>
+   </div>
+   <div class="note a" data-at="6.6">Suite of 50 buried leaks + 50 look-alike traps, written by me. Presidio ran offline without spaCy NER. Method and raw numbers are in the repo.</div>`,
+  // 8 LIMITS
+  `<div class="kicker a" data-at="0">What it still misses</div>
+   <h2>${W(`${D.errors.length} errors on the suite. [c]All [c]documented.`,0.15,0.1)}</h2>
+   ${errs}
+   <div class="sub a" data-at="${1.8+D.errors.length*0.55}" style="font-size:1.15rem">FAILURE_MODES.md has the root cause and the fix for each one.</div>`,
+  // 9 CLOSE
+  `<div class="kicker a" data-at="0.1">Built for the layer Matters protects</div>
+   <div class="logo a" data-at="0.4">StructGuard</div>
+   <div class="sub a" data-at="0.9" style="margin-top:.2rem">An offline AI data firewall for agent tool calls. C++17 · PyTorch · ONNX · MCP · LangGraph.</div>
+   <div class="cta a" data-at="2.0">Matters is building the AI security engineer for data.<br>I'd love to help build the <span class="cy">real thing</span> with you.</div>
+   <div class="contact">
+     <div class="a" data-at="3.2"><span class="mut">Code ·</span> <span class="code">github.com/lRunel/mcp-data-security</span></div>
+     <div class="a" data-at="3.6"><span class="mut">Me ·</span> Shubham R Chowta · <span class="code">choutashubham@gmail.com</span></div>
+   </div>`
+  ];
+  document.getElementById('scenes').innerHTML=scenes.map(s=>`<section class="scene">${s}</section>`).join('');
+};
+
+window.render=function(t){
+  document.querySelectorAll('.scene').forEach((sc,i)=>{
+    const [s,e]=S[i]; const l=t-s; let op=0;
+    if(t>=s && t<e){ op=Math.min(1,(i===0?1:l/0.45),(i===S.length-1?1:(e-t)/0.45)); }
+    if(i===S.length-1 && t>=e) op=1;
+    sc.style.opacity=op; sc.style.visibility=op>0?'visible':'hidden';
+    if(op<=0) return;
+    sc.querySelectorAll('.a').forEach(el=>{const p=ease(clamp((l-(+el.dataset.at||0))/0.55)); el.style.opacity=p; el.style.transform=`translateY(${(1-p)*22}px)`});
+    sc.querySelectorAll('.bar').forEach(el=>{const p=ease(clamp((l-(+el.dataset.at))/1.1)); el.style.width=(p*(+el.dataset.w))+'%'});
+    sc.querySelectorAll('.count').forEach(el=>{const p=ease(clamp((l-(+el.dataset.at))/1.1)); el.textContent=(el.dataset.pre||'')+(p*(+el.dataset.to)).toFixed(+el.dataset.dec||0)+(el.dataset.suf||'')});
+    sc.querySelectorAll('.stamp').forEach(el=>{const p=ease(clamp((l-(+el.dataset.at))/0.35)); el.style.opacity=p; el.style.transform=`rotate(-6deg) scale(${1.8-0.8*p})`});
+  });
+  document.getElementById('prog').style.width=(Math.min(t,TOTAL)/TOTAL*100)+'%';
+  let idx=S.findIndex(([s,e])=>t>=s&&t<e); if(idx<0) idx=S.length-1;
+  document.getElementById('ctr').textContent=String(idx+1).padStart(2,'0')+' / '+String(S.length).padStart(2,'0');
+};
+</script>
+</body>
+</html>

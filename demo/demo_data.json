@@ -1,0 +1,178 @@
+{
+  "villain": {
+    "json": "{\n  \"customer\": {\n    \"name\": \"Priya Nair\",\n    \"phone\": \"9845012345\"\n  },\n  \"metadata\": {\n    \"order_id\": \"9812345678\",\n    \"created_at\": 1733221845,\n    \"snowflake_id\": \"4532015112830366\"\n  }\n}",
+    "truth": [
+      "$.customer.name",
+      "$.customer.phone"
+    ],
+    "regex": [
+      "$.customer.name",
+      "$.customer.phone",
+      "$.metadata.order_id",
+      "$.metadata.snowflake_id"
+    ],
+    "presidio": [
+      "$.customer.name",
+      "$.customer.phone",
+      "$.metadata.created_at",
+      "$.metadata.order_id",
+      "$.metadata.snowflake_id"
+    ],
+    "structguard": [
+      "$.customer.name",
+      "$.customer.phone"
+    ]
+  },
+  "contrast": [
+    {
+      "path": "$.user.phone",
+      "type": "PHONE",
+      "text": "9876543210",
+      "score": 0.9998
+    }
+  ],
+  "inbound": {
+    "before": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"get_customer_record\",\n    \"arguments\": {\n      \"customer\": {\n        \"name\": \"Vikram Rao\",\n        \"email\": \"vikram.rao@razorflow.co.in\",\n        \"pan_number\": \"ABCPR1234F\"\n      },\n      \"logs\": [\n        \"[WARN] card 4532-0151-1283-0366 declined for Vikram Rao\"\n      ],\n      \"metadata\": {\n        \"order_id\": 9812345678\n      }\n    }\n  }\n}",
+    "after": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 1,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"get_customer_record\",\n    \"arguments\": {\n      \"customer\": {\n        \"name\": \"<PERSON_1>\",\n        \"email\": \"<EMAIL_1>\",\n        \"pan_number\": \"<GOV_ID_1>\"\n      },\n      \"logs\": [\n        \"[WARN] card <GOV_ID_2> declined for <PERSON_1>\"\n      ],\n      \"metadata\": {\n        \"order_id\": 9812345678\n      }\n    }\n  }\n}",
+    "entities": [
+      {
+        "type": "PERSON",
+        "text": "Vikram Rao",
+        "path": "$.params.arguments.customer.name"
+      },
+      {
+        "type": "EMAIL",
+        "text": "vikram.rao@razorflow.co.in",
+        "path": "$.params.arguments.customer.email"
+      },
+      {
+        "type": "GOV_ID",
+        "text": "ABCPR1234F",
+        "path": "$.params.arguments.customer.pan_number"
+      },
+      {
+        "type": "GOV_ID",
+        "text": "4532-0151-1283-0366",
+        "path": "$.params.arguments.logs[*]"
+      },
+      {
+        "type": "PERSON",
+        "text": "Vikram Rao",
+        "path": "$.params.arguments.logs[*]"
+      }
+    ],
+    "latency_ms": 4.17
+  },
+  "outbound": {
+    "request": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 2,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"slack_post_message\",\n    \"arguments\": {\n      \"channel\": \"#public\",\n      \"text\": \"Customer PAN is <gov_id_1>\"\n    }\n  }\n}",
+    "blocked": true,
+    "reason": "CROSS_TOOL_EXFILTRATION",
+    "response": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 2,\n  \"error\": {\n    \"code\": -32001,\n    \"message\": \"Blocked attempted cross-tool secret exfiltration\",\n    \"data\": {\n      \"sink\": \"external_tool\",\n      \"tool\": \"slack_post_message\",\n      \"blocked_placeholders\": [\n        \"<GOV_ID_1>\"\n      ]\n    }\n  }\n}"
+  },
+  "unmask": {
+    "llm": "Verified PAN <GOV_ID_1> for <person_1>'s refund.",
+    "user": "Verified PAN ABCPR1234F for Vikram Rao's refund."
+  },
+  "scanner_us": 10.0,
+  "benchmark": [
+    {
+      "engine": "Regex Baseline",
+      "engine_key": "regex",
+      "precision": 0.3927,
+      "recall": 0.9225,
+      "f1": 0.5509,
+      "fpr_pct": 44.01,
+      "trap_payload_fpr_pct": 100.0,
+      "tp": 119,
+      "fp": 184,
+      "fn": 10,
+      "p50_ms": 0.07,
+      "p95_ms": 0.12,
+      "p99_ms": 0.13,
+      "peak_ram_mb": 32.0
+    },
+    {
+      "engine": "Microsoft Presidio",
+      "engine_key": "presidio",
+      "precision": 0.3814,
+      "recall": 0.9225,
+      "f1": 0.5397,
+      "fpr_pct": 33.85,
+      "trap_payload_fpr_pct": 100.0,
+      "tp": 119,
+      "fp": 193,
+      "fn": 10,
+      "p50_ms": 0.92,
+      "p95_ms": 1.53,
+      "p99_ms": 1.62,
+      "peak_ram_mb": 924.1
+    },
+    {
+      "engine": "StructDeBERTa (INT8 ONNX)",
+      "engine_key": "struct_deberta",
+      "precision": 0.9921,
+      "recall": 0.9767,
+      "f1": 0.9844,
+      "fpr_pct": 0.26,
+      "trap_payload_fpr_pct": 2.0,
+      "tp": 126,
+      "fp": 1,
+      "fn": 3,
+      "p50_ms": 3.55,
+      "p95_ms": 5.89,
+      "p99_ms": 6.2,
+      "peak_ram_mb": 272.0
+    }
+  ],
+  "errors": [
+    {
+      "type": "FALSE_NEGATIVE",
+      "path": "$.params.arguments.blob_b64",
+      "text": "c2tfbGl2ZV85OWE4YjdiNmM1ZDRlM2YyYTFhMGI5YzhlN2Q2",
+      "predicted": "O",
+      "actual": "API_KEY",
+      "entropy": 4.77,
+      "score": 0.0
+    },
+    {
+      "type": "FALSE_NEGATIVE",
+      "path": "$.params.arguments.raw_comment",
+      "text": "rohan [at] finserve [dot] in",
+      "predicted": "O",
+      "actual": "EMAIL",
+      "entropy": 3.7804,
+      "score": 0.0
+    },
+    {
+      "type": "FALSE_NEGATIVE",
+      "path": "$.x.v",
+      "text": "9845123987",
+      "predicted": "O",
+      "actual": "PHONE",
+      "entropy": 2.9219,
+      "score": 0.0
+    },
+    {
+      "type": "FALSE_POSITIVE",
+      "path": "$.params.headers.Authorization",
+      "text": "sk_live_canary99Honeypot88",
+      "predicted": "API_KEY",
+      "actual": "O",
+      "entropy": 4.0851,
+      "score": 0.9995
+    }
+  ],
+  "parity": {
+    "fp32_size_mb": 221.8,
+    "int8_size_mb": 60.95,
+    "compression_ratio": 3.64,
+    "pytorch_vs_onnx_fp32_agreement": 1.0,
+    "pytorch_vs_onnx_int8_agreement": 1.0,
+    "fp32_f1": 1.0,
+    "int8_f1": 1.0,
+    "f1_delta": 0.0,
+    "int8_latency_p50_ms": 5.32,
+    "int8_latency_p95_ms": 8.76,
+    "int8_latency_p99_ms": 9.47
+  }
+}

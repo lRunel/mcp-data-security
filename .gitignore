@@ -38,3 +38,6 @@ model/artifacts/tokenizer/
 # Runtime Logs
 *.log
 .DS_Store
+
+# Rendered Demo Video Binaries (reproducible via demo/render_video.py)
+demo/out/
