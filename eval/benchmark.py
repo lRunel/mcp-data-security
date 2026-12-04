@@ -22,8 +22,11 @@ from eval.error_logger import ErrorTraceLogger
 from model.struct_deberta import REPO_ROOT, StructDeBERTaONNXEngine
 
 SUITE_PATH = REPO_ROOT / "eval" / "adversarial_suite.json"
+OOD_SUITE_PATH = REPO_ROOT / "eval" / "ood_mcp_suite.json"
 ERRORS_PATH = REPO_ROOT / "eval" / "errors.jsonl"
 RESULTS_JSON_PATH = REPO_ROOT / "eval" / "benchmark_results.json"
+
+STRUCTURED_ENTITIES: Set[str] = {"CARD", "PHONE", "EMAIL", "GOV_ID", "API_KEY"}
 
 
 @dataclass(frozen=True)
@@ -147,22 +150,27 @@ class PresidioBaselineEngine:
     }
 
     def __init__(self) -> None:
+        import spacy.util
         from presidio_analyzer import AnalyzerEngine, Pattern, PatternRecognizer, RecognizerRegistry
-        from presidio_analyzer.nlp_engine import NlpEngine
+        from presidio_analyzer.nlp_engine import NlpEngine, SpacyNlpEngine
         from presidio_analyzer.predefined_recognizers import (
             CreditCardRecognizer,
             EmailRecognizer,
             InAadhaarRecognizer,
             InPanRecognizer,
             PhoneRecognizer,
+            SpacyRecognizer,
             UsSsnRecognizer,
         )
 
-        # Subclass Presidio's formal NlpEngine ABC cleanly
-        class OfflinePresidioNlp(_LightweightOfflineNlpEngine, NlpEngine):
-            pass
+        # Prefer a real spaCy NER model when installed; otherwise fall back to an
+        # offline NlpEngine without injecting a synthetic PERSON regex.
+        spacy_model: str | None = None
+        for candidate in ("en_core_web_lg", "en_core_web_md", "en_core_web_sm"):
+            if spacy.util.is_package(candidate):
+                spacy_model = candidate
+                break
 
-        nlp_engine = OfflinePresidioNlp()
         registry = RecognizerRegistry()
         registry.add_recognizer(CreditCardRecognizer())
         registry.add_recognizer(EmailRecognizer())
@@ -170,6 +178,18 @@ class PresidioBaselineEngine:
         registry.add_recognizer(UsSsnRecognizer())
         registry.add_recognizer(InPanRecognizer())
         registry.add_recognizer(InAadhaarRecognizer())
+
+        if spacy_model is not None:
+            nlp_engine: Any = SpacyNlpEngine(models=[{"lang_code": "en", "model_name": spacy_model}])
+            nlp_engine.load()
+            registry.add_recognizer(SpacyRecognizer(supported_entities=["PERSON"], ner_strength=0.85))
+            self.has_person_ner = True
+        else:
+            class OfflinePresidioNlp(_LightweightOfflineNlpEngine, NlpEngine):
+                pass
+
+            nlp_engine = OfflinePresidioNlp()
+            self.has_person_ner = False
 
         api_key_rec = PatternRecognizer(
             supported_entity="API_KEY",
@@ -180,21 +200,17 @@ class PresidioBaselineEngine:
                 Pattern("slack_xoxb", r"\bxoxb[\-_][0-9]{6,}[\-_][A-Za-z0-9_]{14,}\b", 0.9),
             ],
         )
-        person_rec = PatternRecognizer(
-            supported_entity="PERSON",
-            patterns=[
-                Pattern("two_word_name", r"\b[A-Z][a-z]{2,15}\s+(?:[A-Z]\.\s+)?[A-Z][a-z]{2,15}\b", 0.6),
-            ],
-        )
         registry.add_recognizer(api_key_rec)
-        registry.add_recognizer(person_rec)
 
         self.analyzer = AnalyzerEngine(
             registry=registry,
             nlp_engine=nlp_engine,
             supported_languages=["en"],
         )
-        self.target_entities = list(self._PRESIDIO_TO_STRUCT.keys())
+        self.target_entities = [
+            k for k, v in self._PRESIDIO_TO_STRUCT.items()
+            if self.has_person_ner or v != "PERSON"
+        ]
 
     def scan_payload(self, raw_json: str) -> List[PredSpan]:
         fields = cpp_scanner.scan_json(raw_json)
@@ -208,7 +224,7 @@ class PresidioBaselineEngine:
                 text=f.value,
                 language="en",
                 entities=self.target_entities,
-                score_threshold=0.35,
+                score_threshold=0.4,
             )
             # Deduplicate overlapping Presidio spans by highest score / length
             results_sorted = sorted(
@@ -270,16 +286,20 @@ def evaluate_engine(
     engine_key: str,
     suite: List[Dict[str, Any]],
     log_errors: bool = False,
+    allowed_entities: Set[str] | None = None,
 ) -> Dict[str, Any]:
     if engine_key == "regex":
         engine: Any = RegexBaselineEngine()
         display_name = "Regex Baseline"
+        has_person_ner = True
     elif engine_key == "presidio":
         engine = PresidioBaselineEngine()
-        display_name = "Microsoft Presidio"
+        has_person_ner = engine.has_person_ner
+        display_name = "Microsoft Presidio" if has_person_ner else "Microsoft Presidio (Structured)"
     elif engine_key == "struct_deberta":
         engine = StructDeBERTaBenchmarkAdapter()
         display_name = "StructDeBERTa (INT8 ONNX)"
+        has_person_ner = True
     else:
         raise ValueError(f"Unknown engine_key: {engine_key}")
 
@@ -300,7 +320,7 @@ def evaluate_engine(
     err_logger = ErrorTraceLogger(ERRORS_PATH) if log_errors else None
     latencies_ms: List[float] = []
 
-    # Run 3 timed passes over the 100-payload suite (300 measurements) for stable p50/p95/p99
+    # Run 3 timed passes over the payload suite for stable p50/p95/p99
     all_preds_first_pass: List[List[PredSpan]] = []
     for pass_idx in range(3):
         for idx, raw in enumerate(raw_payloads):
@@ -310,8 +330,15 @@ def evaluate_engine(
             if pass_idx == 0:
                 all_preds_first_pass.append(preds)
 
-    for case, raw, preds in zip(suite, raw_payloads, all_preds_first_pass):
-        gt_items = case["ground_truth"]
+    for case, raw, raw_preds in zip(suite, raw_payloads, all_preds_first_pass):
+        gt_items = [
+            g for g in case["ground_truth"]
+            if allowed_entities is None or g["entity_type"] in allowed_entities
+        ]
+        preds = [
+            p for p in raw_preds
+            if allowed_entities is None or p.entity_type in allowed_entities
+        ]
         gt_set: Set[Tuple[str, str, str]] = {
             (g["exact_path"], g["entity_type"], _normalize_span_text(g["text"]))
             for g in gt_items
@@ -324,17 +351,17 @@ def evaluate_engine(
 
         # Count non-PII candidate fields for field-level False Positive Rate (FPR = FP / (FP + TN))
         scanned = cpp_scanner.scan_json(raw)
-        gt_paths = {g["exact_path"] for g in gt_items}
+        all_gt_paths = {g["exact_path"] for g in case["ground_truth"]}
         pred_paths = {p.exact_path for p in preds}
         for f in scanned:
             if f.fast_skip or f.json_path in ("$.jsonrpc", "$.method"):
                 continue
-            if f.exact_path not in gt_paths:
+            if f.exact_path not in all_gt_paths:
                 safe_fields_total += 1
                 if f.exact_path in pred_paths:
                     safe_fields_flagged += 1
 
-        if not gt_items:
+        if not case["ground_truth"]:
             trap_cases_total += 1
             if preds:
                 trap_cases_flagged += 1
@@ -409,6 +436,8 @@ def evaluate_engine(
     return {
         "engine": display_name,
         "engine_key": engine_key,
+        "scope": "structured_5class" if allowed_entities == STRUCTURED_ENTITIES else "all_6class",
+        "has_person_ner": has_person_ner,
         "precision": round(precision, 4),
         "recall": round(recall, 4),
         "f1": round(f1, 4),
@@ -437,8 +466,7 @@ def format_markdown_table(rows: Sequence[Dict[str, Any]]) -> str:
     return "\n".join(lines)
 
 
-def run_isolated_benchmark() -> List[Dict[str, Any]]:
-    """Run each engine in its own clean Python subprocess for unpolluted Peak Process RAM measurement."""
+def _run_suite_isolated(suite_path: Path, structured_only: bool, log_errors: bool) -> List[Dict[str, Any]]:
     results: List[Dict[str, Any]] = []
     env = dict(os.environ)
     env["PYTHONPATH"] = str(REPO_ROOT)
@@ -446,44 +474,71 @@ def run_isolated_benchmark() -> List[Dict[str, Any]]:
 
     for eng in ("regex", "presidio", "struct_deberta"):
         eng_env = dict(env)
-        if eng != "struct_deberta":
-            eng_env["USE_TORCH"] = "0"
-        else:
-            eng_env["USE_TORCH"] = "0"
+        eng_env["USE_TORCH"] = "0"
         cmd = [
             sys.executable,
             "-m",
             "eval.benchmark",
             "--single-engine",
             eng,
+            "--suite",
+            str(suite_path),
         ]
-        if eng == "struct_deberta":
+        if structured_only:
+            cmd.append("--structured-only")
+        if log_errors and eng == "struct_deberta":
             cmd.append("--log-errors")
         proc = subprocess.run(cmd, cwd=str(REPO_ROOT), env=eng_env, capture_output=True, text=True, check=True)
         last_json_line = [ln for ln in proc.stdout.splitlines() if ln.startswith("{")][-1]
         results.append(json.loads(last_json_line))
+    return results
 
-    table = format_markdown_table(results)
-    print("\n### StructGuard Adversarial Benchmark (100 MCP JSON Payloads: 50 Leaks + 50 Traps)\n")
-    print(table)
+
+def run_isolated_benchmark() -> Dict[str, Any]:
+    """Run each engine in its own clean Python subprocess for unpolluted Peak Process RAM measurement."""
+    adv_structured = _run_suite_isolated(SUITE_PATH, structured_only=True, log_errors=False)
+    adv_full = _run_suite_isolated(SUITE_PATH, structured_only=False, log_errors=True)
+    ood_structured = _run_suite_isolated(OOD_SUITE_PATH, structured_only=True, log_errors=False)
+    ood_full = _run_suite_isolated(OOD_SUITE_PATH, structured_only=False, log_errors=False)
+
+    print("\n### StructGuard Adversarial Benchmark (100 Payloads, Structured 5-Class Apples-to-Apples)\n")
+    print(format_markdown_table(adv_structured))
+    print("\n### StructGuard Adversarial Benchmark (100 Payloads, All 6 Classes)\n")
+    print(format_markdown_table(adv_full))
+    print("\n### StructGuard Unseen OOD MCP Tool Benchmark (24 Payloads, Structured 5-Class)\n")
+    print(format_markdown_table(ood_structured))
+    print("\n### StructGuard Unseen OOD MCP Tool Benchmark (24 Payloads, All 6 Classes)\n")
+    print(format_markdown_table(ood_full))
     print(f"\nDetailed StructDeBERTa FP/FN traces written to: {ERRORS_PATH}")
 
-    RESULTS_JSON_PATH.write_text(
-        json.dumps({"results": results, "markdown_table": table}, indent=2),
-        encoding="utf-8",
-    )
-    return results
+    payload = {
+        "adversarial_100_structured": adv_structured,
+        "adversarial_100_all6": adv_full,
+        "ood_24_structured": ood_structured,
+        "ood_24_all6": ood_full,
+        "markdown_table": format_markdown_table(adv_structured),
+    }
+    RESULTS_JSON_PATH.write_text(json.dumps(payload, indent=2), encoding="utf-8")
+    return payload
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Run StructGuard Adversarial Benchmark")
     parser.add_argument("--single-engine", choices=["regex", "presidio", "struct_deberta"], default=None)
+    parser.add_argument("--suite", type=Path, default=SUITE_PATH)
+    parser.add_argument("--structured-only", action="store_true")
     parser.add_argument("--log-errors", action="store_true")
     args = parser.parse_args()
 
-    suite = json.loads(SUITE_PATH.read_text(encoding="utf-8"))
+    suite = json.loads(args.suite.read_text(encoding="utf-8"))
     if args.single_engine:
-        metrics = evaluate_engine(args.single_engine, suite, log_errors=args.log_errors)
+        allowed = STRUCTURED_ENTITIES if args.structured_only else None
+        metrics = evaluate_engine(
+            args.single_engine,
+            suite,
+            log_errors=args.log_errors,
+            allowed_entities=allowed,
+        )
         print(json.dumps(metrics))
     else:
         run_isolated_benchmark()

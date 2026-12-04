@@ -21,7 +21,8 @@ RUN pip install --upgrade pip && \
     grep -v '^torch' /app/requirements.txt > /tmp/req_no_torch.txt && \
     pip install --no-deps presidio-analyzer && \
     grep -v '^presidio-analyzer' /tmp/req_no_torch.txt > /tmp/req_rest.txt && \
-    pip install -r /tmp/req_rest.txt && \
+    pip install -r /tmp/req_rest.txt spacy && \
+    python -m spacy download en_core_web_sm && \
     rm -f /tmp/req_no_torch.txt /tmp/req_rest.txt
 
 # Copy repository source and compile Stage 1 C++17 fast-path scanner via pybind11

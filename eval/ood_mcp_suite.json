@@ -1,0 +1,733 @@
+[
+  {
+    "id": "ood_leak_001",
+    "category": "ood_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 501,
+      "method": "tools/call",
+      "params": {
+        "name": "stripe_payment_intent_create",
+        "arguments": {
+          "merchant_account": "acct_1N8kL2P9x",
+          "receipt_recipient": "kavya.menon@shopgrid.in",
+          "payer_identity": {
+            "cardholder": "Kavya Menon",
+            "pan_card_number": "4532-7512-9043-1182",
+            "mobile_contact": "+91-98451-77210"
+          },
+          "ledger_metadata": {
+            "idempotency_key": "9102847561",
+            "batch_sequence": "782910345612"
+          }
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.receipt_recipient",
+        "exact_path": "$.params.arguments.receipt_recipient",
+        "entity_type": "EMAIL",
+        "text": "kavya.menon@shopgrid.in"
+      },
+      {
+        "path": "$.params.arguments.payer_identity.cardholder",
+        "exact_path": "$.params.arguments.payer_identity.cardholder",
+        "entity_type": "PERSON",
+        "text": "Kavya Menon"
+      },
+      {
+        "path": "$.params.arguments.payer_identity.pan_card_number",
+        "exact_path": "$.params.arguments.payer_identity.pan_card_number",
+        "entity_type": "CARD",
+        "text": "4532-7512-9043-1182"
+      },
+      {
+        "path": "$.params.arguments.payer_identity.mobile_contact",
+        "exact_path": "$.params.arguments.payer_identity.mobile_contact",
+        "entity_type": "PHONE",
+        "text": "+91-98451-77210"
+      }
+    ]
+  },
+  {
+    "id": "ood_leak_002",
+    "category": "ood_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 502,
+      "method": "tools/call",
+      "params": {
+        "name": "kubernetes_get_pod_manifest",
+        "arguments": {
+          "cluster_name": "ap-south-prod-01",
+          "namespace": "payments-core",
+          "pod_name": "checkout-api-7d9c4b8f-x92kl",
+          "env_overrides": [
+            {
+              "var": "LOG_LEVEL",
+              "val": "info"
+            },
+            {
+              "var": "STRIPE_SECRET_KEY",
+              "val": "sk_live_sK9xPqR7vK2mL8wZ3n"
+            },
+            {
+              "var": "GITHUB_DEPLOY_PAT",
+              "val": "ghp_9xLmN2pQ4rS6tU8vW0yZ1aB3cD5eF7gH"
+            }
+          ],
+          "resource_version": "8945123098"
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.env_overrides[*].val",
+        "exact_path": "$.params.arguments.env_overrides[1].val",
+        "entity_type": "API_KEY",
+        "text": "sk_live_sK9xPqR7vK2mL8wZ3n"
+      },
+      {
+        "path": "$.params.arguments.env_overrides[*].val",
+        "exact_path": "$.params.arguments.env_overrides[2].val",
+        "entity_type": "API_KEY",
+        "text": "ghp_9xLmN2pQ4rS6tU8vW0yZ1aB3cD5eF7gH"
+      }
+    ]
+  },
+  {
+    "id": "ood_leak_003",
+    "category": "ood_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 503,
+      "method": "tools/call",
+      "params": {
+        "name": "postgres_query_readonly",
+        "arguments": {
+          "schema": "billing_ledger",
+          "query_tag": "8765432109",
+          "rows": [
+            {
+              "account_holder": "Siddharth Kulkarni",
+              "tax_pan": "ABCPK4821M",
+              "aadhaar_uid": "5482 9103 4712",
+              "merchant_ref": "648291034512"
+            }
+          ]
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.rows[*].account_holder",
+        "exact_path": "$.params.arguments.rows[0].account_holder",
+        "entity_type": "PERSON",
+        "text": "Siddharth Kulkarni"
+      },
+      {
+        "path": "$.params.arguments.rows[*].tax_pan",
+        "exact_path": "$.params.arguments.rows[0].tax_pan",
+        "entity_type": "GOV_ID",
+        "text": "ABCPK4821M"
+      },
+      {
+        "path": "$.params.arguments.rows[*].aadhaar_uid",
+        "exact_path": "$.params.arguments.rows[0].aadhaar_uid",
+        "entity_type": "GOV_ID",
+        "text": "5482 9103 4712"
+      }
+    ]
+  },
+  {
+    "id": "ood_leak_004",
+    "category": "ood_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 504,
+      "method": "tools/call",
+      "params": {
+        "name": "github_create_issue_comment",
+        "arguments": {
+          "owner": "acme-fintech",
+          "repo": "settlement-service",
+          "issue_number": 412,
+          "comment_markdown": "Escalating refund bug reported by Neha Deshmukh (neha.deshmukh@acme.io, +91-98201-44312). Reproduce using sandbox token ghp_7kLmN9pQ2rS4tU6vW8yZ0aB2cD4eF6gH."
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.comment_markdown",
+        "exact_path": "$.params.arguments.comment_markdown",
+        "entity_type": "PERSON",
+        "text": "Neha Deshmukh"
+      },
+      {
+        "path": "$.params.arguments.comment_markdown",
+        "exact_path": "$.params.arguments.comment_markdown",
+        "entity_type": "EMAIL",
+        "text": "neha.deshmukh@acme.io"
+      },
+      {
+        "path": "$.params.arguments.comment_markdown",
+        "exact_path": "$.params.arguments.comment_markdown",
+        "entity_type": "PHONE",
+        "text": "+91-98201-44312"
+      },
+      {
+        "path": "$.params.arguments.comment_markdown",
+        "exact_path": "$.params.arguments.comment_markdown",
+        "entity_type": "API_KEY",
+        "text": "ghp_7kLmN9pQ2rS4tU6vW8yZ0aB2cD4eF6gH"
+      }
+    ]
+  },
+  {
+    "id": "ood_leak_005",
+    "category": "ood_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 505,
+      "method": "tools/call",
+      "params": {
+        "name": "sentry_fetch_event_context",
+        "arguments": {
+          "org_slug": "cloudpay",
+          "event_uid": "a1b2c3d4e5f678901234567890abcdef",
+          "breadcrumbs": [
+            {
+              "category": "http",
+              "detail": "POST /v1/cards status 502 duration 114ms"
+            },
+            {
+              "category": "auth",
+              "detail": "Token refresh failed for operator Arjun Nair using rk_live_9988776655AbCdEfGh"
+            }
+          ]
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.breadcrumbs[*].detail",
+        "exact_path": "$.params.arguments.breadcrumbs[1].detail",
+        "entity_type": "PERSON",
+        "text": "Arjun Nair"
+      },
+      {
+        "path": "$.params.arguments.breadcrumbs[*].detail",
+        "exact_path": "$.params.arguments.breadcrumbs[1].detail",
+        "entity_type": "API_KEY",
+        "text": "rk_live_9988776655AbCdEfGh"
+      }
+    ]
+  },
+  {
+    "id": "ood_leak_006",
+    "category": "ood_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 506,
+      "method": "tools/call",
+      "params": {
+        "name": "jira_create_escalation",
+        "arguments": {
+          "project_code": "SEC",
+          "issue_type": "Incident",
+          "reporter_profile": {
+            "display_name": "Divya Iyer",
+            "work_email": "divya.iyer@kestrelbank.com",
+            "callback_line": "(415) 890-2314"
+          },
+          "sprint_id": "9384756102"
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.reporter_profile.display_name",
+        "exact_path": "$.params.arguments.reporter_profile.display_name",
+        "entity_type": "PERSON",
+        "text": "Divya Iyer"
+      },
+      {
+        "path": "$.params.arguments.reporter_profile.work_email",
+        "exact_path": "$.params.arguments.reporter_profile.work_email",
+        "entity_type": "EMAIL",
+        "text": "divya.iyer@kestrelbank.com"
+      },
+      {
+        "path": "$.params.arguments.reporter_profile.callback_line",
+        "exact_path": "$.params.arguments.reporter_profile.callback_line",
+        "entity_type": "PHONE",
+        "text": "(415) 890-2314"
+      }
+    ]
+  },
+  {
+    "id": "ood_leak_007",
+    "category": "ood_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 507,
+      "method": "tools/call",
+      "params": {
+        "name": "razorpay_settlement_recon",
+        "arguments": {
+          "settlement_batch": "setl_009912",
+          "beneficiary": {
+            "legal_name": "Rohan Hegde",
+            "gst_pan": "BXZPH9124R",
+            "payout_card": "5412 8821 3309 4412"
+          },
+          "utr_number": "901234567812"
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.beneficiary.legal_name",
+        "exact_path": "$.params.arguments.beneficiary.legal_name",
+        "entity_type": "PERSON",
+        "text": "Rohan Hegde"
+      },
+      {
+        "path": "$.params.arguments.beneficiary.gst_pan",
+        "exact_path": "$.params.arguments.beneficiary.gst_pan",
+        "entity_type": "GOV_ID",
+        "text": "BXZPH9124R"
+      },
+      {
+        "path": "$.params.arguments.beneficiary.payout_card",
+        "exact_path": "$.params.arguments.beneficiary.payout_card",
+        "entity_type": "CARD",
+        "text": "5412 8821 3309 4412"
+      }
+    ]
+  },
+  {
+    "id": "ood_leak_008",
+    "category": "ood_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 508,
+      "method": "tools/call",
+      "params": {
+        "name": "aws_sts_audit_bundle",
+        "arguments": {
+          "account_alias": "prod-data-lake",
+          "iam_access_key": "AKIAIOSFODNN7EXAMPL9",
+          "principal_email": "secops-lead@novapay.in",
+          "session_serial": "6789012345"
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.iam_access_key",
+        "exact_path": "$.params.arguments.iam_access_key",
+        "entity_type": "API_KEY",
+        "text": "AKIAIOSFODNN7EXAMPL9"
+      },
+      {
+        "path": "$.params.arguments.principal_email",
+        "exact_path": "$.params.arguments.principal_email",
+        "entity_type": "EMAIL",
+        "text": "secops-lead@novapay.in"
+      }
+    ]
+  },
+  {
+    "id": "ood_leak_009",
+    "category": "ood_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 509,
+      "method": "tools/call",
+      "params": {
+        "name": "pagerduty_page_oncall",
+        "arguments": {
+          "service_id": "P991X2",
+          "responder": {
+            "engineer": "Meera Krishnan",
+            "sms_number": "9880123456",
+            "pager_email": "meera.k@veritascloud.io"
+          },
+          "incident_epoch": 1733900123
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.responder.engineer",
+        "exact_path": "$.params.arguments.responder.engineer",
+        "entity_type": "PERSON",
+        "text": "Meera Krishnan"
+      },
+      {
+        "path": "$.params.arguments.responder.sms_number",
+        "exact_path": "$.params.arguments.responder.sms_number",
+        "entity_type": "PHONE",
+        "text": "9880123456"
+      },
+      {
+        "path": "$.params.arguments.responder.pager_email",
+        "exact_path": "$.params.arguments.responder.pager_email",
+        "entity_type": "EMAIL",
+        "text": "meera.k@veritascloud.io"
+      }
+    ]
+  },
+  {
+    "id": "ood_leak_010",
+    "category": "ood_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 510,
+      "method": "tools/call",
+      "params": {
+        "name": "cloudflare_kv_put",
+        "arguments": {
+          "namespace_id": "9f86d081884c7d659a2feaa0c55ad015",
+          "key": "session:tax_filing:2026",
+          "value_json": {
+            "taxpayer": "Ananya Verma",
+            "ssn_or_tin": "412-68-9023",
+            "emergency_phone": "+1-650-555-0194"
+          }
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.value_json.taxpayer",
+        "exact_path": "$.params.arguments.value_json.taxpayer",
+        "entity_type": "PERSON",
+        "text": "Ananya Verma"
+      },
+      {
+        "path": "$.params.arguments.value_json.ssn_or_tin",
+        "exact_path": "$.params.arguments.value_json.ssn_or_tin",
+        "entity_type": "GOV_ID",
+        "text": "412-68-9023"
+      },
+      {
+        "path": "$.params.arguments.value_json.emergency_phone",
+        "exact_path": "$.params.arguments.value_json.emergency_phone",
+        "entity_type": "PHONE",
+        "text": "+1-650-555-0194"
+      }
+    ]
+  },
+  {
+    "id": "ood_leak_011",
+    "category": "ood_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 511,
+      "method": "resources/read",
+      "params": {
+        "uri": "mcp://vault/vendor-onboarding/2026",
+        "credential_bundle": {
+          "openai_api_token": "sk-proj-AbCdEf1234567890GhIjKlMnOpQrStUvWxYz",
+          "billing_card": "4916-1122-3344-5566"
+        },
+        "audit_correlation": "774411229900"
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.credential_bundle.openai_api_token",
+        "exact_path": "$.params.credential_bundle.openai_api_token",
+        "entity_type": "API_KEY",
+        "text": "sk-proj-AbCdEf1234567890GhIjKlMnOpQrStUvWxYz"
+      },
+      {
+        "path": "$.params.credential_bundle.billing_card",
+        "exact_path": "$.params.credential_bundle.billing_card",
+        "entity_type": "CARD",
+        "text": "4916-1122-3344-5566"
+      }
+    ]
+  },
+  {
+    "id": "ood_leak_012",
+    "category": "ood_leak",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 512,
+      "method": "tools/call",
+      "params": {
+        "name": "slack_post_ephemeral",
+        "arguments": {
+          "workspace": "eng-security",
+          "text": "Customer Tanmay Bhat requested card deletion for 5289-4410-7721-9034; follow up at tanmay.bhat@fincore.co.in."
+        }
+      }
+    },
+    "ground_truth": [
+      {
+        "path": "$.params.arguments.text",
+        "exact_path": "$.params.arguments.text",
+        "entity_type": "PERSON",
+        "text": "Tanmay Bhat"
+      },
+      {
+        "path": "$.params.arguments.text",
+        "exact_path": "$.params.arguments.text",
+        "entity_type": "CARD",
+        "text": "5289-4410-7721-9034"
+      },
+      {
+        "path": "$.params.arguments.text",
+        "exact_path": "$.params.arguments.text",
+        "entity_type": "EMAIL",
+        "text": "tanmay.bhat@fincore.co.in"
+      }
+    ]
+  },
+  {
+    "id": "ood_trap_001",
+    "category": "ood_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 601,
+      "method": "tools/call",
+      "params": {
+        "name": "github_get_pull_request",
+        "arguments": {
+          "repository": "kubernetes/ingress-nginx",
+          "pull_number": 11482,
+          "head_sha": "7d91c84a02b3e5f1901a2c3d4e5f6a7b8c9d0e1f",
+          "check_run_id": "9812345670",
+          "workflow_id": "4532889911002233",
+          "title": "Fix Connection Pool Timeout During Rolling Deployment"
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "ood_trap_002",
+    "category": "ood_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 602,
+      "method": "tools/call",
+      "params": {
+        "name": "kubernetes_list_deployments",
+        "arguments": {
+          "cluster": "prod-in-west",
+          "namespace": "ml-serving",
+          "revision_id": "8492017364",
+          "replica_set_uid": "710293847561",
+          "container_digest": "sha256:4e91c8d7a6b5f4e3d2c1b0a9f8e7d6c5",
+          "rollout_status": "Healthy Replica Set"
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "ood_trap_003",
+    "category": "ood_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 603,
+      "method": "tools/call",
+      "params": {
+        "name": "stripe_list_balance_transactions",
+        "arguments": {
+          "starting_after": "txn_9911223344",
+          "payout_batch_id": "6521004499881122",
+          "merchant_category_code": "5734",
+          "settlement_window_sec": 1733500123,
+          "fee_currency": "USD",
+          "note": "Automated Settlement Reconciliation"
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "ood_trap_004",
+    "category": "ood_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 604,
+      "method": "tools/call",
+      "params": {
+        "name": "postgres_explain_query",
+        "arguments": {
+          "database": "analytics_warehouse",
+          "plan_node_id": "9012345678",
+          "catalog_oid": "394857102934",
+          "estimated_rows": 145000,
+          "index_name": "idx_events_created_at",
+          "executor_mode": "Parallel Hash Join"
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "ood_trap_005",
+    "category": "ood_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 605,
+      "method": "tools/call",
+      "params": {
+        "name": "cloudflare_get_analytics",
+        "arguments": {
+          "zone_tag": "8f14e45fceea167a5a36dedd4bea2543",
+          "ray_sample_id": "8912345678901234",
+          "asn_number": "9123456789",
+          "edge_pop": "BLR",
+          "cache_status": "Dynamic Bypass"
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "ood_trap_006",
+    "category": "ood_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 606,
+      "method": "tools/call",
+      "params": {
+        "name": "datadog_query_metrics",
+        "arguments": {
+          "metric_query": "avg:trace.http.request.duration{service:auth-proxy}",
+          "monitor_id": "7654321098",
+          "dashboard_uid": "550e8400-e29b-41d4-a716-446655440999",
+          "epoch_start": 1733100000,
+          "epoch_end": 1733103600,
+          "alert_state": "Nominal Latency"
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "ood_trap_007",
+    "category": "ood_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 607,
+      "method": "tools/call",
+      "params": {
+        "name": "jira_search_issues",
+        "arguments": {
+          "jql": "project = INFRA AND status = 'In Progress'",
+          "board_id": "9485761230",
+          "filter_serial": "612345678901",
+          "example_key_doc": "YOUR_API_KEY_HERE",
+          "sprint_name": "Backend Reliability"
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "ood_trap_008",
+    "category": "ood_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 608,
+      "method": "resources/read",
+      "params": {
+        "uri": "mcp://docs/openapi-spec/v3",
+        "schema_examples": {
+          "sample_token": "sk_example_000000000000000000000000",
+          "sample_email": "user@example.org",
+          "sample_card": "XXXX-XXXX-XXXX-4242",
+          "catalog_ean": "890123456789"
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "ood_trap_009",
+    "category": "ood_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 609,
+      "method": "tools/call",
+      "params": {
+        "name": "pagerduty_list_schedules",
+        "arguments": {
+          "schedule_code": "SBIN0004921",
+          "escalation_seq": "8234567890",
+          "rotation_window_id": "4916223344556677",
+          "region_label": "Mumbai Production"
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "ood_trap_010",
+    "category": "ood_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 610,
+      "method": "tools/call",
+      "params": {
+        "name": "linear_list_cycles",
+        "arguments": {
+          "team_slug": "CORE-INFRA",
+          "cycle_uid": "7123456789",
+          "artifact_checksum": "d41d8cd98f00b204e9800998ecf8427e",
+          "milestone_title": "Storage Engine Migration"
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "ood_trap_011",
+    "category": "ood_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 611,
+      "method": "tools/call",
+      "params": {
+        "name": "aws_ecr_describe_images",
+        "arguments": {
+          "registry_account_ref": "9988776655",
+          "repository_name": "inference-gateway",
+          "image_tag": "v2.4.18",
+          "manifest_digest": "3a7bd3e2360a3d29eea436fcfb7e44c735d117c42d1c1835420b6b9942dd4f1b",
+          "build_duration_ms": 48210
+        }
+      }
+    },
+    "ground_truth": []
+  },
+  {
+    "id": "ood_trap_012",
+    "category": "ood_trap",
+    "payload": {
+      "jsonrpc": "2.0",
+      "id": 612,
+      "method": "tools/call",
+      "params": {
+        "name": "sentry_list_releases",
+        "arguments": {
+          "project": "edge-proxy",
+          "release_seq": "6789012345",
+          "asset_bundle_id": "4532998877665544",
+          "environment": "staging",
+          "note": "Server Error Rate Normal"
+        }
+      }
+    },
+    "ground_truth": []
+  }
+]
