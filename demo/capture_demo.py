@@ -99,7 +99,9 @@ def main() -> None:
         cpp_scanner.scan_json(inbound_raw)
     scanner_us = (time.perf_counter() - t0) / 2000 * 1e6
 
-    bench = json.loads((REPO_ROOT / "eval" / "benchmark_results.json").read_text())["results"]
+    bench_raw = json.loads((REPO_ROOT / "eval" / "benchmark_results.json").read_text())
+    bench = bench_raw.get("adversarial_100_all6") or bench_raw["results"]
+    ood_bench = bench_raw.get("ood_24_all6", [])
     errors = [json.loads(ln) for ln in (REPO_ROOT / "eval" / "errors.jsonl").read_text().splitlines() if ln.strip()]
     parity = json.loads((REPO_ROOT / "model" / "artifacts" / "onnx_parity_report.json").read_text())
 
@@ -121,6 +123,7 @@ def main() -> None:
         "unmask": {"llm": llm_reply, "user": restored.text},
         "scanner_us": round(scanner_us, 1),
         "benchmark": bench,
+        "ood_benchmark": ood_bench,
         "errors": errors,
         "parity": parity,
     }

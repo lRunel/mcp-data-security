@@ -12,7 +12,6 @@
       "$.metadata.snowflake_id"
     ],
     "presidio": [
-      "$.customer.name",
       "$.customer.phone",
       "$.metadata.created_at",
       "$.metadata.order_id",
@@ -61,7 +60,7 @@
         "path": "$.params.arguments.logs[*]"
       }
     ],
-    "latency_ms": 4.17
+    "latency_ms": 5.01
   },
   "outbound": {
     "request": "{\n  \"jsonrpc\": \"2.0\",\n  \"id\": 2,\n  \"method\": \"tools/call\",\n  \"params\": {\n    \"name\": \"slack_post_message\",\n    \"arguments\": {\n      \"channel\": \"#public\",\n      \"text\": \"Customer PAN is <gov_id_1>\"\n    }\n  }\n}",
@@ -78,6 +77,8 @@
     {
       "engine": "Regex Baseline",
       "engine_key": "regex",
+      "scope": "all_6class",
+      "has_person_ner": true,
       "precision": 0.3927,
       "recall": 0.9225,
       "f1": 0.5509,
@@ -89,27 +90,31 @@
       "p50_ms": 0.07,
       "p95_ms": 0.12,
       "p99_ms": 0.13,
-      "peak_ram_mb": 32.0
+      "peak_ram_mb": 32.1
     },
     {
       "engine": "Microsoft Presidio",
       "engine_key": "presidio",
-      "precision": 0.3814,
-      "recall": 0.9225,
-      "f1": 0.5397,
-      "fpr_pct": 33.85,
+      "scope": "all_6class",
+      "has_person_ner": true,
+      "precision": 0.4475,
+      "recall": 0.8915,
+      "f1": 0.5959,
+      "fpr_pct": 35.16,
       "trap_payload_fpr_pct": 100.0,
-      "tp": 119,
-      "fp": 193,
-      "fn": 10,
-      "p50_ms": 0.92,
-      "p95_ms": 1.53,
-      "p99_ms": 1.62,
-      "peak_ram_mb": 924.1
+      "tp": 115,
+      "fp": 142,
+      "fn": 14,
+      "p50_ms": 12.97,
+      "p95_ms": 22.53,
+      "p99_ms": 23.28,
+      "peak_ram_mb": 971.9
     },
     {
       "engine": "StructDeBERTa (INT8 ONNX)",
       "engine_key": "struct_deberta",
+      "scope": "all_6class",
+      "has_person_ner": true,
       "precision": 0.9921,
       "recall": 0.9767,
       "f1": 0.9844,
@@ -118,10 +123,66 @@
       "tp": 126,
       "fp": 1,
       "fn": 3,
-      "p50_ms": 3.55,
-      "p95_ms": 5.89,
-      "p99_ms": 6.2,
-      "peak_ram_mb": 272.0
+      "p50_ms": 4.08,
+      "p95_ms": 7.58,
+      "p99_ms": 8.45,
+      "peak_ram_mb": 272.2
+    }
+  ],
+  "ood_benchmark": [
+    {
+      "engine": "Regex Baseline",
+      "engine_key": "regex",
+      "scope": "all_6class",
+      "has_person_ner": true,
+      "precision": 0.3902,
+      "recall": 0.9412,
+      "f1": 0.5517,
+      "fpr_pct": 38.66,
+      "trap_payload_fpr_pct": 100.0,
+      "tp": 32,
+      "fp": 50,
+      "fn": 2,
+      "p50_ms": 0.09,
+      "p95_ms": 0.13,
+      "p99_ms": 0.15,
+      "peak_ram_mb": 31.8
+    },
+    {
+      "engine": "Microsoft Presidio",
+      "engine_key": "presidio",
+      "scope": "all_6class",
+      "has_person_ner": true,
+      "precision": 0.551,
+      "recall": 0.7941,
+      "f1": 0.6506,
+      "fpr_pct": 17.65,
+      "trap_payload_fpr_pct": 100.0,
+      "tp": 27,
+      "fp": 22,
+      "fn": 7,
+      "p50_ms": 16.2,
+      "p95_ms": 21.71,
+      "p99_ms": 28.98,
+      "peak_ram_mb": 974.2
+    },
+    {
+      "engine": "StructDeBERTa (INT8 ONNX)",
+      "engine_key": "struct_deberta",
+      "scope": "all_6class",
+      "has_person_ner": true,
+      "precision": 0.6957,
+      "recall": 0.4706,
+      "f1": 0.5614,
+      "fpr_pct": 0.84,
+      "trap_payload_fpr_pct": 0.0,
+      "tp": 16,
+      "fp": 7,
+      "fn": 18,
+      "p50_ms": 3.89,
+      "p95_ms": 6.38,
+      "p99_ms": 7.93,
+      "peak_ram_mb": 272.1
     }
   ],
   "errors": [

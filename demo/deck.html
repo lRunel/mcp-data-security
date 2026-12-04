@@ -66,8 +66,8 @@ h2{font-size:2.9rem;line-height:1.1;font-weight:800;letter-spacing:-.015em}
 .portrait .bars{flex-direction:column;gap:1.3rem;margin-top:1.4rem}
 .bgroup{flex:1}
 .btitle{font-size:1.05rem;color:var(--mut);font-weight:600;margin-bottom:.9rem}
-.brow{display:grid;grid-template-columns:13rem 1fr 5.5rem;align-items:center;gap:.8rem;margin:.6rem 0}
-.portrait .brow{grid-template-columns:11.5rem 1fr 5rem}
+.brow{display:grid;grid-template-columns:13rem 1fr 6.2rem;align-items:center;gap:.8rem;margin:.6rem 0}
+.portrait .brow{grid-template-columns:11.5rem 1fr 5.8rem}
 .bname{font-size:1.02rem;font-weight:600}
 .btrack{height:1.6rem;background:rgba(255,255,255,.05);border-radius:8px;overflow:hidden}
 .bar{height:100%;border-radius:8px;width:0}
@@ -159,7 +159,7 @@ window.build=function(D,mode){
        ${eng('Regex baseline',v.regex,2.1)}${eng('Microsoft Presidio',v.presidio,2.9)}${eng('Custom DeBERTa-v3',v.structguard,3.7)}
      </div>
    </div>
-   <div class="sub a" data-at="4.8" style="font-size:1.18rem">Across 100 adversarial payloads, regex flagged <span class="red">${rx.fpr_pct.toFixed(0)}%</span> of safe fields and Presidio <span class="red">${pr.fpr_pct.toFixed(0)}%</span>. That's alert fatigue.</div>`,
+   <div class="sub a" data-at="4.8" style="font-size:1.18rem">Across 100 adversarial payloads, regex flagged <span class="red">${rx.fpr_pct.toFixed(2)}%</span> of safe fields and Presidio (with spaCy NER) flagged <span class="red">${pr.fpr_pct.toFixed(2)}%</span>.</div>`,
 
   // 3 INSIGHT (14.5 - 21)
   `<div class="kicker a" data-at="0">The insight</div>
@@ -181,7 +181,7 @@ window.build=function(D,mode){
        <ul><li>Flattens JSON with exact char offsets</li><li>Entropy · digit · case · symbol features</li><li>Skips obviously safe primitives</li></ul></div>
      <div class="arrow a" data-at="2.2">→</div>
      <div class="card a" data-at="2.8"><div class="num">STAGE 2</div><div class="ctitle">Customized DeBERTa-v3 · INT8</div>
-       <div class="big vi"><span class="count" data-at="3.0" data-to="${sg.p50_ms}" data-dec="1" data-suf=" ms">0</span> <span style="font-size:.45em;color:var(--mut)">p50</span></div>
+       <div class="big vi"><span class="count" data-at="3.0" data-to="${sg.p50_ms}" data-dec="2" data-suf=" ms">0</span> <span style="font-size:.45em;color:var(--mut)">p50</span></div>
        <ul><li>Open Jev JSON path embeddings</li><li>4D C++ feature fusion + CRF tagger</li><li>Pruned 4-layer INT8 ONNX · ${Math.round(D.parity.int8_size_mb)} MB</li></ul></div>
      <div class="arrow a" data-at="4.0">→</div>
      <div class="card a" data-at="4.6"><div class="num">STAGE 3</div><div class="ctitle">Reversible session vault</div>
@@ -194,7 +194,7 @@ window.build=function(D,mode){
    <h2>${W('Why DeBERTa? [c]Meta [c]uses it for guardrails.',0.15,0.09)}</h2>
    <div class="metabanner a" data-at="1.1">
      <span class="mtag">BASE: DEBERTA-V3-XSMALL</span>
-     <span style="font-size:1.02rem;color:#E6EAF2">Meta chose the <b class="cy">DeBERTa-v3</b> family for <b>Llama Prompt Guard</b>—its disentangled attention separates token content from position. We customized it for structured JSON.</span>
+     <span style="font-size:1.02rem;color:#E6EAF2">Meta chose the <b class="cy">DeBERTa-v3</b> family for <b>Llama Prompt Guard</b> because its disentangled attention separates token content from position. We customized it for structured JSON.</span>
    </div>
    <div class="dgrid">
      <div class="dstep a" data-at="2.3">
@@ -206,7 +206,7 @@ window.build=function(D,mode){
      <div class="dstep a" data-at="3.6">
        <div class="dhead"><span class="dnum">02 · INVARIANCE</span><span class="ddim">100% match</span></div>
        <div class="dtitle">Key-Shuffle Consistency</div>
-       <div class="ddesc">Every training payload is paired with a randomly key-shuffled twin under symmetric KL loss—layout order never leaks bias.</div>
+       <div class="ddesc">Every training payload is paired with a randomly key-shuffled twin under symmetric KL loss, so key order never leaks bias.</div>
        <div class="dformula">L = L_CRF + 1.5 · SymKL(logits_orig, logits_shuffled)</div>
      </div>
      <div class="dstep a" data-at="4.9">
@@ -218,7 +218,7 @@ window.build=function(D,mode){
      <div class="dstep a" data-at="6.2">
        <div class="dhead"><span class="dnum">04 · EDGE DEPLOYMENT</span><span class="ddim">3.64× smaller</span></div>
        <div class="dtitle">4-Layer Pruned INT8 ONNX</div>
-       <div class="ddesc">Stride-pruned layers [0,3,7,11] quantized to INT8 with a pure-Rust tokenizer—no PyTorch runtime loaded.</div>
+       <div class="ddesc">Stride-pruned layers [0,3,7,11] quantized to INT8 with a Rust tokenizer and no PyTorch runtime loaded.</div>
        <div class="dformula">221.8 MB FP32 → 60.95 MB INT8 · 100% token parity</div>
      </div>
    </div>`,
@@ -258,14 +258,14 @@ window.build=function(D,mode){
      <div class="bgroup"><div class="btitle a" data-at="0.8">F1 score, higher is better</div>
        ${brow('Regex',rx.f1,rx.f1*100,'#64748B','',2,1.0)}${brow('Presidio',pr.f1,pr.f1*100,'#64748B','',2,1.3)}${brow('Custom DeBERTa',sg.f1,sg.f1*100,'linear-gradient(90deg,#22D3EE,#A78BFA)','',2,1.6)}</div>
      <div class="bgroup"><div class="btitle a" data-at="2.6">False-positive rate on safe fields, lower is better</div>
-       ${brow('Regex',rx.fpr_pct,rx.fpr_pct*2,'#F43F5E','%',0,2.8)}${brow('Presidio',pr.fpr_pct,pr.fpr_pct*2,'#F43F5E','%',0,3.1)}${brow('Custom DeBERTa',sg.fpr_pct,Math.max(sg.fpr_pct*2,1.2),'#34D399','%',2,3.4)}</div>
+       ${brow('Regex',rx.fpr_pct,rx.fpr_pct*2,'#F43F5E','%',2,2.8)}${brow('Presidio',pr.fpr_pct,pr.fpr_pct*2,'#F43F5E','%',2,3.1)}${brow('Custom DeBERTa',sg.fpr_pct,Math.max(sg.fpr_pct*2,1.2),'#34D399','%',2,3.4)}</div>
    </div>
    <div class="strip">
-     <div class="pill a" data-at="5.0"><b class="cy">${sg.p99_ms} ms</b> p99 on CPU</div>
+     <div class="pill a" data-at="5.0"><b class="cy">${sg.p50_ms.toFixed(2)} ms</b> p50 · <b class="cy">${sg.p99_ms.toFixed(2)} ms</b> p99 CPU</div>
      <div class="pill a" data-at="5.4"><b class="cy">${Math.round(sg.peak_ram_mb)} MB</b> peak RAM</div>
      <div class="pill a" data-at="5.8"><b class="cy">${D.parity.compression_ratio}×</b> INT8, <b class="cy">${(D.parity.pytorch_vs_onnx_int8_agreement*100).toFixed(0)}%</b> FP32 agreement</div>
    </div>
-   <div class="note a" data-at="6.5">Suite of 50 buried leaks + 50 look-alike traps, written by me. Presidio ran offline without spaCy NER. Method and raw numbers are in the repo.</div>`,
+   <div class="note a" data-at="6.5">100-case adversarial suite (50 buried leaks + 50 look-alike traps); Presidio ran with spaCy en_core_web_sm NER (${pr.p50_ms.toFixed(2)} ms p50, ${Math.round(pr.peak_ram_mb)} MB RAM). Unseen 24-schema OOD benchmark (0.84% FPR, 47.06% recall) is in the repo.</div>`,
 
   // 9 LIMITS (73.5 - 81)
   `<div class="kicker a" data-at="0">What it still misses</div>
